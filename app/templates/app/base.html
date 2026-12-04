@@ -60,7 +60,13 @@
             <img src="{%static 'images/logo.svg'%}" alt="logo" class="h-10 w-10">
             <span class="text-xl font-bold">Maduka Hub</span>
           </a>
-          <div
+          <div class="hidden md:flex items-center gap-6">
+            <a href="{% url 'home'%}" class="hover:text-gold">Home</a>
+            <a href="#" class="hover:text-gold">Shops</a>
+            <a href="#" class="hover:text-gold">How it works</a>
+            <a href="#" class="hover:text-gold">Login</a>
+            <a href="#" class="bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg hover:opacity-90">Sign up</a>
+          </div>
        </nav>
    </header>
  </body>
