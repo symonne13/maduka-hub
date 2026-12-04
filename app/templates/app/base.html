@@ -9,6 +9,24 @@
     <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg'%}">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+       tailwind.config={
+          theme:{
+            extend:{
+               colors:{
+                  brand:'#1F6B3A',
+                  gold:'#E8A317',
+                  cream:'#FAF7F0',
+                  charcoal:'#1F2937',
+                  night:'#0B1220',
+               },
+               fontfamily:{
+                   sans:['"Times New Roman"', 'Times', 'serif'],
+               },
+            },
+          },
+       }
+    </script>
  </head>
 
  </html>
