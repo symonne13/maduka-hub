@@ -55,9 +55,9 @@
  <body class="bg-cream text-charcoal font-sans min-h-screen flex flex-col">
    <!--sticky navbar-->
    <header id="site-header" class="sticky top-0 z-50 bg-brand text-white transition-shadow duration-300">
-       <nav class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+       <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <a href="{% url 'home'%}" class="flex items-center gap-2">
-            <img src="{%static 'images/logo.svg'%}" alt="logo" class="h-10 w-10">
+            <img src="{%static 'images/logo.svg'%}" alt="logo" class="h-12 w-12">
             <span class="text-xl font-bold">Maduka Hub</span>
           </a>
           <div class="hidden md:flex items-center gap-6">
@@ -85,7 +85,7 @@
    <main class="flex-grow">
       {%block content%} {%endblock%}
    </main>
-   <footer class="bg-charcoal text-gray-400">
+   <footer class="bg-brand text-gray-400">
       <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
          <div class="reveal">
             <div class="flex items-center gap-2 mb-3">
@@ -101,6 +101,9 @@
                 <li><a href="#" class="hover:text-gold"> Browse Shops</a></li>
                 <li><a href="#" class="hover:text-gold">Open your shop</a></li>
             </ul>
+         </div>
+         <div class="reveal delay-2">
+            <h3 class=""
          </div>
       </div>
    </footer>
