@@ -1,21 +1,7 @@
-// Mobile menu
-const menuBtn = document.getElementById('menu-btn');
-const mobileMenu = document.getElementById('mobile-menu');
-menuBtn.addEventListener('click', () => {
-  const isOpen = mobileMenu.classList.toggle('hidden') === false;
-  mobileMenu.classList.toggle('flex', isOpen);
-  menuBtn.setAttribute('aria-expanded', isOpen);
-});
+// 1. Tell the page that JavaScript is running. Only now do .reveal elements hide.
+document.documentElement.classList.add('js');
 
-// Navbar shadow appears once you scroll down
-const header = document.getElementById('site-header');
-const onScroll = () => {
-  header.classList.toggle('shadow-lg', window.scrollY > 10);
-};
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-// Fade-up on scroll
+// 2. Fade-up on scroll (done first, so nothing can block it)
 const revealItems = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
@@ -25,8 +11,27 @@ if ('IntersectionObserver' in window) {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.15 });
+  }, { threshold: 0.1 });
   revealItems.forEach((el) => observer.observe(el));
 } else {
   revealItems.forEach((el) => el.classList.add('is-visible'));
+}
+
+// 3. Mobile menu
+const menuBtn = document.getElementById('menu-btn');
+const mobileMenu = document.getElementById('mobile-menu');
+if (menuBtn && mobileMenu) {
+  menuBtn.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('hidden') === false;
+    mobileMenu.classList.toggle('flex', isOpen);
+    menuBtn.setAttribute('aria-expanded', isOpen);
+  });
+}
+
+// 4. Navbar shadow after scrolling
+const header = document.getElementById('site-header');
+if (header) {
+  const onScroll = () => header.classList.toggle('shadow-lg', window.scrollY > 10);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
