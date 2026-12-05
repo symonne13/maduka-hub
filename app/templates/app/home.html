@@ -1,1 +1,190 @@
 {%extends 'app/base.html'%}
+
+{% load static %}
+
+{% block title %}Maduka Hub | Many shops, one place in Kericho{% endblock %}
+
+{% block content %}
+
+<!-- 1. HERO -->
+<section class="relative bg-brand bg-cover bg-center"
+         style="background-image: url('{% static 'images/hero.jpg' %}');">
+  <div class="absolute inset-0 bg-brand/70"></div>
+
+  <div class="relative max-w-6xl mx-auto px-4 py-20 md:py-32 text-center text-white">
+    <h1 class="reveal text-3xl sm:text-4xl md:text-6xl font-bold leading-tight">
+      Many shops, <span class="text-gold">one place</span>
+    </h1>
+    <p class="reveal delay-1 mt-4 text-lg md:text-xl max-w-2xl mx-auto">
+      Open your own shop, list what you sell, and buy from other businesses right here in Kericho.
+    </p>
+
+    <div class="reveal delay-2 mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="#" class="bg-gold text-charcoal font-semibold px-6 py-3 rounded-lg hover:opacity-90">
+        Open your shop
+      </a>
+      <a href="#shops" class="border-2 border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-brand transition">
+        Browse shops
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- 2. CATEGORIES -->
+<section class="max-w-6xl mx-auto px-4 py-14">
+  <h2 class="reveal text-2xl md:text-3xl font-bold text-brand text-center">Shop by category</h2>
+  <p class="reveal delay-1 text-center mt-2 text-charcoal/70">Find what you need from shops near you</p>
+
+  <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+    <a href="#" class="reveal bg-white rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition">
+      <div class="text-4xl">💍</div>
+      <p class="mt-2 font-semibold">Jewellery</p>
+    </a>
+    <a href="#" class="reveal delay-1 bg-white rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition">
+      <div class="text-4xl">📱</div>
+      <p class="mt-2 font-semibold">Phones &amp; Electronics</p>
+    </a>
+    <a href="#" class="reveal delay-2 bg-white rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition">
+      <div class="text-4xl">👗</div>
+      <p class="mt-2 font-semibold">Clothes &amp; Shoes</p>
+    </a>
+    <a href="#" class="reveal delay-3 bg-white rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition">
+      <div class="text-4xl">🛒</div>
+      <p class="mt-2 font-semibold">Food &amp; Groceries</p>
+    </a>
+    <a href="#" class="reveal bg-white rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition">
+      <div class="text-4xl">💇</div>
+      <p class="mt-2 font-semibold">Beauty &amp; Hair</p>
+    </a>
+    <a href="#" class="reveal delay-1 bg-white rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition">
+      <div class="text-4xl">🛋️</div>
+      <p class="mt-2 font-semibold">Home &amp; Furniture</p>
+    </a>
+    <a href="#" class="reveal delay-2 bg-white rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition">
+      <div class="text-4xl">📚</div>
+      <p class="mt-2 font-semibold">Books &amp; Stationery</p>
+    </a>
+    <a href="#" class="reveal delay-3 bg-white rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition">
+      <div class="text-4xl">🛠️</div>
+      <p class="mt-2 font-semibold">Services</p>
+    </a>
+  </div>
+</section>
+
+
+<!-- 3. HOW IT WORKS -->
+<section class="bg-white py-14">
+  <div class="max-w-6xl mx-auto px-4">
+    <h2 class="reveal text-2xl md:text-3xl font-bold text-brand text-center">How it works</h2>
+
+    <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="reveal text-center">
+        <div class="mx-auto h-14 w-14 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">1</div>
+        <h3 class="mt-4 text-xl font-semibold">Open your shop</h3>
+        <p class="mt-2 text-charcoal/70">Sign up, give your shop a name, pick a category and add your location.</p>
+      </div>
+      <div class="reveal delay-1 text-center">
+        <div class="mx-auto h-14 w-14 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">2</div>
+        <h3 class="mt-4 text-xl font-semibold">Add your items</h3>
+        <p class="mt-2 text-charcoal/70">List what you sell with photos, prices and how many you have in stock.</p>
+      </div>
+      <div class="reveal delay-2 text-center">
+        <div class="mx-auto h-14 w-14 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">3</div>
+        <h3 class="mt-4 text-xl font-semibold">Sell and buy</h3>
+        <p class="mt-2 text-charcoal/70">Get orders from neighbours, or browse other shops and buy what you need.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 4. FEATURED SHOPS (sample cards for now) -->
+<section id="shops" class="max-w-6xl mx-auto px-4 py-14">
+  <h2 class="reveal text-2xl md:text-3xl font-bold text-brand text-center">Featured shops</h2>
+  <p class="reveal delay-1 text-center mt-2 text-charcoal/70">Sample shops for now. Real shops will appear here soon.</p>
+
+  <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <article class="reveal bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
+      <div class="h-40 bg-gradient-to-br from-gold/60 to-brand/40 flex items-center justify-center text-6xl">💍</div>
+      <div class="p-4">
+        <h3 class="text-lg font-semibold">Sample Jewellery Shop</h3>
+        <p class="text-sm text-charcoal/70">Jewellery &bull; Kericho Town</p>
+        <a href="#" class="inline-block mt-3 text-brand font-semibold hover:text-gold">Visit shop &rarr;</a>
+      </div>
+    </article>
+
+    <article class="reveal delay-1 bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
+      <div class="h-40 bg-gradient-to-br from-brand/40 to-gold/60 flex items-center justify-center text-6xl">📱</div>
+      <div class="p-4">
+        <h3 class="text-lg font-semibold">Sample Phones Shop</h3>
+        <p class="text-sm text-charcoal/70">Phones &amp; Electronics &bull; Kericho Town</p>
+        <a href="#" class="inline-block mt-3 text-brand font-semibold hover:text-gold">Visit shop &rarr;</a>
+      </div>
+    </article>
+
+    <article class="reveal delay-2 bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
+      <div class="h-40 bg-gradient-to-br from-gold/60 to-brand/40 flex items-center justify-center text-6xl">👗</div>
+      <div class="p-4">
+        <h3 class="text-lg font-semibold">Sample Fashion Shop</h3>
+        <p class="text-sm text-charcoal/70">Clothes &amp; Shoes &bull; Kericho Town</p>
+        <a href="#" class="inline-block mt-3 text-brand font-semibold hover:text-gold">Visit shop &rarr;</a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+
+<!-- 5. WHY MADUKA HUB -->
+<section class="bg-white py-14">
+  <div class="max-w-6xl mx-auto px-4">
+    <h2 class="reveal text-2xl md:text-3xl font-bold text-brand text-center">Why Maduka Hub?</h2>
+
+    <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div class="reveal flex gap-4">
+        <div class="text-3xl">🏪</div>
+        <div>
+          <h3 class="font-semibold text-lg">A free shop for everyone</h3>
+          <p class="text-charcoal/70">No website skills or developer needed to start selling online.</p>
+        </div>
+      </div>
+      <div class="reveal delay-1 flex gap-4">
+        <div class="text-3xl">📍</div>
+        <div>
+          <h3 class="font-semibold text-lg">Local and close</h3>
+          <p class="text-charcoal/70">Find shops near you and support businesses in your own town.</p>
+        </div>
+      </div>
+      <div class="reveal flex gap-4">
+        <div class="text-3xl">📲</div>
+        <div>
+          <h3 class="font-semibold text-lg">Pay with M-Pesa</h3>
+          <p class="text-charcoal/70">Simple, cashless payments that people already trust.</p>
+        </div>
+      </div>
+      <div class="reveal delay-1 flex gap-4">
+        <div class="text-3xl">⚡</div>
+        <div>
+          <h3 class="font-semibold text-lg">Works like an app</h3>
+          <p class="text-charcoal/70">Install it on your phone and use it fast, even on slow data.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 6. CALL TO ACTION -->
+<section class="bg-gold">
+  <div class="max-w-6xl mx-auto px-4 py-12 text-center">
+    <h2 class="reveal text-2xl md:text-3xl font-bold text-charcoal">Ready to start selling?</h2>
+    <p class="reveal delay-1 mt-2 text-charcoal/80">Open your shop on Maduka Hub today and reach more customers in Kericho.</p>
+    <a href="#" class="reveal delay-2 inline-block mt-6 bg-brand text-white font-semibold px-8 py-3 rounded-lg hover:opacity-90">
+      Open your shop
+    </a>
+  </div>
+</section>
+
+{% endblock %}
