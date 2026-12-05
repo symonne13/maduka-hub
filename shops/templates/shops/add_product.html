@@ -1,0 +1,48 @@
+{% extends 'shops/dashboard_base.html' %}
+
+{% block title %}Add product | Maduka Hub{% endblock %}
+
+{% block dash_content %}
+<h1 class="text-2xl font-bold text-brand">Add product</h1>
+<p class="text-charcoal/70 mt-1">Add an item to your shop.</p>
+
+<form method="post" enctype="multipart/form-data" class="mt-6 bg-white rounded-xl shadow-sm p-6 space-y-4">
+  {% csrf_token %}
+
+  <div>
+    <label for="name" class="block text-sm font-semibold mb-1">Product name</label>
+    <input type="text" id="name" name="name" required placeholder="e.g. Gold-plated necklace"
+           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label for="price" class="block text-sm font-semibold mb-1">Price (KES)</label>
+      <input type="number" id="price" name="price" required min="0" placeholder="e.g. 1500"
+             class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+    </div>
+    <div>
+      <label for="stock" class="block text-sm font-semibold mb-1">How many in stock?</label>
+      <input type="number" id="stock" name="stock" required min="0" placeholder="e.g. 10"
+             class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+    </div>
+  </div>
+
+  <div>
+    <label for="description" class="block text-sm font-semibold mb-1">Description</label>
+    <textarea id="description" name="description" rows="3" placeholder="Short details about the item"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
+  </div>
+
+  <div>
+    <label for="image" class="block text-sm font-semibold mb-1">Photo</label>
+    <input type="file" id="image" name="image" accept="image/*"
+           class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand file:text-white file:font-semibold">
+  </div>
+
+  <button type="submit"
+          class="w-full sm:w-auto bg-brand text-white font-semibold px-8 py-2.5 rounded-lg hover:opacity-90">
+    Add product
+  </button>
+</form>
+{% endblock %}
