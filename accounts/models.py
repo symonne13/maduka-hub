@@ -21,13 +21,13 @@ class UserManager(BaseUserManager):
     class User(AbstractUser):
         username=None
         email=models.EmailField(unique=True)
-        full_name=models.Charfield(max_length=150)
+        full_name=models.CharField(max_length=150)
         phone=models.CharField(max_length=15, blank=True)
         
         USERNAME_FIELD='email'
         REQUIRED_FIELDS=['full_name']
         
-        objects=UserManager()
+        objects = UserManager ()
         
         def __str__ (self):
             return self.email
