@@ -1,23 +1,35 @@
-from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
 
-from . models import User
 
-@admin.register(User)
-class CustomUserAdmin(UserAdmin):
-    ordering=('email',)
-    list_display=('email', 'full_name', 'phone', 'is_staff')
-    search_fields=('email', 'full_name', 'phone')
-    
-    fieldsets=(
-        (None, {'fields':('email', 'password')}),
-        ('Personal info', {'fields': ('full_name', 'phone')})
-        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
-        ('Important dates', {'fields': ('last_login', 'date_joined')}),
-    )
-    add_fieldsets=(
-        (None,{
-            'classes': ('wide',),
-            'fields':('email', 'full_name', 'phone', 'password1', 'password2'),
-        }),
-    )
+class UserManager(BaseUserManager):
+    use_in_migrations = True
+
+    def create_user(self, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError('Users must have an email address')
+        email = self.normalize_email(email)
+        user = self.model(email=email, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, password=None, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        return self.create_user(email, password, **extra_fields)
+
+
+class User(AbstractUser):
+    username = None                      # we do not use usernames
+    email = models.EmailField(unique=True)
+    full_name = models.CharField(max_length=150)
+    phone = models.CharField(max_length=15, blank=True)
+
+    USERNAME_FIELD = 'email'             # log in with email
+    REQUIRED_FIELDS = ['full_name']      # asked for when creating a superuser
+
+    objects = UserManager()
+
+    def __str__(self):
+        return self.email
