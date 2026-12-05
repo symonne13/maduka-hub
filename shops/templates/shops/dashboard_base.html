@@ -1,0 +1,41 @@
+{% extends 'app/base.html' %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-8">
+  <div class="md:flex md:gap-8">
+
+    <!-- Menu: scrolls sideways on phones, sits on the left on computers -->
+    <aside class="md:w-56 shrink-0">
+      <nav class="flex md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0">
+
+        <a href="{% url 'dashboard' %}"
+           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'dashboard' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
+          Overview
+        </a>
+
+        <a href="{% url 'create_shop' %}"
+           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'create_shop' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
+          My shop
+        </a>
+
+        <a href="{% url 'product_list' %}"
+           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'product_list' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
+          Products
+        </a>
+
+        <a href="{% url 'add_product' %}"
+           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'add_product' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
+          Add product
+        </a>
+
+      </nav>
+    </aside>
+
+    <!-- Page content goes here -->
+    <div class="flex-1 min-w-0 mt-4 md:mt-0">
+      {% block dash_content %}{% endblock %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}
