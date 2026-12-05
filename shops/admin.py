@@ -1,28 +1,32 @@
 from django.contrib import admin
-from . models import Category, Shop, Product
+
+from .models import Category, Shop, Product
+
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display=('name', 'slug')
-    prepopulated_fields={'slug': ('name',)}
-    
+    list_display = ('name', 'slug')
+    prepopulated_fields = {'slug': ('name',)}
+
+
 @admin.register(Shop)
 class ShopAdmin(admin.ModelAdmin):
-    list_display=('name', 'owner', 'category', 'area', 'is_approved', 'created_at')
-    list_filter=('is_approved', 'category')
-    search_fields=('name', 'area', 'owner__email')
-    actions=['approve_shops', 'suspend_shops']
-    
+    list_display = ('name', 'owner', 'category', 'area', 'is_approved', 'created_at')
+    list_filter = ('is_approved', 'category')
+    search_fields = ('name', 'area', 'owner__email')
+    actions = ['approve_shops', 'suspend_shops']
+
     @admin.action(description='Approve selected shops')
-    def approve_shops(self,  request, queryset):
+    def approve_shops(self, request, queryset):
         queryset.update(is_approved=True)
-        
+
     @admin.action(description='Suspend selected shops')
     def suspend_shops(self, request, queryset):
         queryset.update(is_approved=False)
-        
-    @admin.register(Product)
-    class ProductAdmin(admin.ModelAdmin):
-        list_display=('name', 'shop', 'price', 'stock', 'is_active')
-        list_filter=('is_active', 'shop_name')
-        
+
+
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ('name', 'shop', 'price', 'stock', 'is_active')
+    list_filter = ('is_active', 'shop')
+    search_fields = ('name', 'shop__name')
