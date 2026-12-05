@@ -132,4 +132,4 @@ MAILERS = {
     },
 }
 
-AUTH_USER
+AUTH_USER_MODEL='accounts.User'
