@@ -40,6 +40,11 @@ def login_view(request):
     if user is not None:
         login(request, user)
         next_url=request.GET.get('next')
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
+        error='Wrong email or password.'
+        
+    return render(request, 'accounts/login.html', {'form'})    
         
 
 def login_view(request):
