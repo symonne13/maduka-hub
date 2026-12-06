@@ -44,8 +44,12 @@ def login_view(request):
             return redirect(next_url)
         error='Wrong email or password.'
         
-    return render(request, 'accounts/login.html', {'form'})    
-        
+    return render(request, 'accounts/login.html', {'form': form, 'error':error})    
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    return redirect('home')      
 
 def login_view(request):
     return render(request, 'accounts/login.html')
