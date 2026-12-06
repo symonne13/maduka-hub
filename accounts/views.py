@@ -14,6 +14,14 @@ def signup_view(request):
     form=SignupForm(request.POST or None)
     
     if request.method == 'POST' and form.is_valid():
+        data=form.claened_data
+        user=User.objects.create_user(
+            email=data['password'],
+            pasword=data['password'],
+            full_name=data['full_name']
+            phone=data['phone'],
+        )
+        
         
 
 def login_view(request):
