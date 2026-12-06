@@ -25,8 +25,20 @@ def signup_view(request):
         return redirect('dashboard')
     return render(request, 'accounts/signup.html', {'form':form})
         
-
-
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    form=LoginForm(request. POST or None)
+    error=None
+    
+    if request.method == 'POST' and form.is_valid():   
+        user=authenticate(
+            request,
+            username=form.cleaned_data['email'],
+            password=form.cleaned_data['password'],
+        )
+    if user is not None:
+        
 
 def login_view(request):
     return render(request, 'accounts/login.html')
