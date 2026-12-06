@@ -38,6 +38,8 @@ def login_view(request):
             password=form.cleaned_data['password'],
         )
     if user is not None:
+        login(request, user)
+        next_url=request.GET.get('next')
         
 
 def login_view(request):
