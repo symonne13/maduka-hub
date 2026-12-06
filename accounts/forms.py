@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 
 User=get_user_model()
 
-classSignupForm(forms.Form):
+class SignupForm(forms.Form):
      full_name=forms.CharField(max_length=150)
      phone=forms.CharField(max_length=15)
      email=forms.EmailField()
