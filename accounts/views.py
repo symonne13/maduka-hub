@@ -18,7 +18,7 @@ def signup_view(request):
         user=User.objects.create_user(
             email=data['password'],
             pasword=data['password'],
-            full_name=data['full_name']
+            full_name=data['full_name'],
             phone=data['phone'],
         )
         login(request, user)
