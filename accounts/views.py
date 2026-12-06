@@ -5,8 +5,16 @@ from django.views.decorators.http import require_POST
 
 from.forms import LoginForm, SignupForm
 
-User=
+User=get_user_model()
 
+def signup_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    
+    form=SignupForm(request.POST or None)
+    
+    if request.method == 'POST' and form.is_valid():
+        
 
 def login_view(request):
     return render(request, 'accounts/login.html')
