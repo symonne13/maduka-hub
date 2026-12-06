@@ -21,8 +21,12 @@ def signup_view(request):
             full_name=data['full_name']
             phone=data['phone'],
         )
+        login(request, user)
+        return redirect('dashboard')
+    return render(request, 'accounts/signup.html', {'form':form})
         
-        
+
+
 
 def login_view(request):
     return render(request, 'accounts/login.html')
