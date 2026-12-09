@@ -3,81 +3,70 @@
 {% block title %}My shop | Maduka Hub{% endblock %}
 
 {% block dash_content %}
-<h1 class="text-2xl font-bold text-brand">My shop</h1>
+<h1 class="text-2xl font-bold text-brand">{% if shop %}Edit your shop{% else %}Create your shop{% endif %}</h1>
 <p class="text-charcoal/70 mt-1">Tell buyers about your shop.</p>
 
-<form method="post" class="mt-6 bg-white rounded-xl shadow-sm p-6 space-y-4">
+<form method="post" class="mt-6 bg-white rounded-xl shadow-sm p-6 space-y-4" novalidate>
   {% csrf_token %}
 
   <div>
-    <label for="shop_name" class="block text-sm font-semibold mb-1">Shop name</label>
-    <input type="text" id="shop_name" name="shop_name" required placeholder="e.g. Ms Jewellery Store"
-           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+    <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold mb-1">Shop name</label>
+    {{ form.name }}
+    {% for e in form.name.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
   </div>
 
   <div>
-    <label for="category" class="block text-sm font-semibold mb-1">Category</label>
-    <select id="category" name="category" required
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand">
-      <option value="">Choose a category</option>
-      <option>Jewellery</option>
-      <option>Phones &amp; Electronics</option>
-      <option>Clothes &amp; Shoes</option>
-      <option>Food &amp; Groceries</option>
-      <option>Beauty &amp; Hair</option>
-      <option>Home &amp; Furniture</option>
-      <option>Books &amp; Stationery</option>
-      <option>Services</option>
-      <option>Other</option>
-    </select>
+    <label for="{{ form.category.id_for_label }}" class="block text-sm font-semibold mb-1">Category</label>
+    {{ form.category }}
+    {% for e in form.category.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
   </div>
 
   <div>
-    <label for="description" class="block text-sm font-semibold mb-1">What do you sell?</label>
-    <textarea id="description" name="description" rows="3" placeholder="A short description of your shop"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
+    <label for="{{ form.description.id_for_label }}" class="block text-sm font-semibold mb-1">What do you sell?</label>
+    {{ form.description }}
+    {% for e in form.description.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <div>
-      <label for="area" class="block text-sm font-semibold mb-1">Area</label>
-      <input type="text" id="area" name="area" required placeholder="e.g. Kericho Town"
-             class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+      <label for="{{ form.area.id_for_label }}" class="block text-sm font-semibold mb-1">Area</label>
+      {{ form.area }}
+      {% for e in form.area.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
     </div>
     <div>
-      <label for="landmark" class="block text-sm font-semibold mb-1">Landmark</label>
-      <input type="text" id="landmark" name="landmark" placeholder="e.g. Behind Kericho Market"
-             class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+      <label for="{{ form.landmark.id_for_label }}" class="block text-sm font-semibold mb-1">Landmark</label>
+      {{ form.landmark }}
+      {% for e in form.landmark.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
     </div>
   </div>
 
   <div>
-    <label for="map_link" class="block text-sm font-semibold mb-1">Google Maps link (optional)</label>
-    <input type="url" id="map_link" name="map_link" placeholder="Paste your location link"
-           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+    <label for="{{ form.map_link.id_for_label }}" class="block text-sm font-semibold mb-1">Google Maps link (optional)</label>
+    {{ form.map_link }}
+    {% for e in form.map_link.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
   </div>
 
   <div>
-    <label for="shop_phone" class="block text-sm font-semibold mb-1">Shop phone number</label>
-    <input type="tel" id="shop_phone" name="shop_phone" required placeholder="07XX XXX XXX"
-           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+    <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold mb-1">Shop phone number</label>
+    {{ form.phone }}
+    {% for e in form.phone.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
   </div>
 
   <fieldset>
     <legend class="block text-sm font-semibold mb-2">How do customers get their items?</legend>
     <label class="flex items-center gap-2 mb-1">
-      <input type="checkbox" name="pickup" value="1" class="h-4 w-4 accent-[#1F6B3A]">
+      {{ form.offers_pickup }}
       <span>Pickup from my shop</span>
     </label>
     <label class="flex items-center gap-2">
-      <input type="checkbox" name="delivery" value="1" class="h-4 w-4 accent-[#1F6B3A]">
+      {{ form.offers_delivery }}
       <span>I deliver</span>
     </label>
   </fieldset>
 
   <button type="submit"
           class="w-full sm:w-auto bg-brand text-white font-semibold px-8 py-2.5 rounded-lg hover:opacity-90">
-    Save shop
+    {% if shop %}Save changes{% else %}Create shop{% endif %}
   </button>
 </form>
 {% endblock %}
