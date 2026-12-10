@@ -1,5 +1,5 @@
 from django import forms
-
+from .models import Product, Shop
 from .models import Shop
 
 INPUT_CLASS = (
