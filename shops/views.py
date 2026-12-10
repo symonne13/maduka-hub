@@ -1,8 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from .forms import ShopForm
+from .forms import ProductForm, ShopForm
 
 
 def open_shop(request):
@@ -13,9 +14,14 @@ def open_shop(request):
     return redirect('create_shop')
 
 
+def get_user_shop(request):
+    """Return the logged-in user's shop, or None."""
+    return getattr(request.user, 'shop', None)
+
+
 @login_required
 def dashboard(request):
-    shop = getattr(request.user, 'shop', None)
+    shop = get_user_shop(request)
     product_count = shop.products.count() if shop else 0
     return render(request, 'shops/dashboard.html', {
         'shop': shop,
@@ -25,7 +31,7 @@ def dashboard(request):
 
 @login_required
 def create_shop(request):
-    shop = getattr(request.user, 'shop', None)
+    shop = get_user_shop(request)
     form = ShopForm(request.POST or None, instance=shop)
 
     if request.method == 'POST' and form.is_valid():
@@ -43,9 +49,60 @@ def create_shop(request):
 
 @login_required
 def product_list(request):
-    return render(request, 'shops/product_list.html')
+    shop = get_user_shop(request)
+    if not shop:
+        messages.info(request, 'Create your shop first, then you can add products.')
+        return redirect('create_shop')
+
+    products = shop.products.all()
+    return render(request, 'shops/product_list.html', {'shop': shop, 'products': products})
 
 
 @login_required
 def add_product(request):
-    return render(request, 'shops/add_product.html')
+    shop = get_user_shop(request)
+    if not shop:
+        messages.info(request, 'Create your shop first, then you can add products.')
+        return redirect('create_shop')
+
+    form = ProductForm(request.POST or None, request.FILES or None)
+
+    if request.method == 'POST' and form.is_valid():
+        product = form.save(commit=False)
+        product.shop = shop
+        product.save()
+        messages.success(request, f'"{product.name}" was added.')
+        return redirect('product_list')
+
+    return render(request, 'shops/add_product.html', {'form': form, 'product': None})
+
+
+@login_required
+def edit_product(request, pk):
+    shop = get_user_shop(request)
+    if not shop:
+        return redirect('create_shop')
+
+    product = get_object_or_404(shop.products, pk=pk)
+    form = ProductForm(request.POST or None, request.FILES or None, instance=product)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, f'"{product.name}" was updated.')
+        return redirect('product_list')
+
+    return render(request, 'shops/add_product.html', {'form': form, 'product': product})
+
+
+@login_required
+@require_POST
+def delete_product(request, pk):
+    shop = get_user_shop(request)
+    if not shop:
+        return redirect('create_shop')
+
+    product = get_object_or_404(shop.products, pk=pk)
+    name = product.name
+    product.delete()
+    messages.success(request, f'"{name}" was deleted.')
+    return redirect('product_list')
