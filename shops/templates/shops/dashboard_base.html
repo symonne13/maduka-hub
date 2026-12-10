@@ -19,7 +19,7 @@
         </a>
 
         <a href="{% url 'product_list' %}"
-           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'product_list' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
+           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'edit_product' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
           Products
         </a>
 
@@ -33,11 +33,15 @@
 
     <!-- Page content goes here -->
     <div class="flex-1 min-w-0 mt-4 md:mt-0">
-            {% if messages %}
+
+      {% if messages %}
         {% for message in messages %}
           <p class="mb-4 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm px-4 py-2">{{ message }}</p>
         {% endfor %}
       {% endif %}
+
+      {% block dash_content %}{% endblock %}
+
     </div>
 
   </div>
