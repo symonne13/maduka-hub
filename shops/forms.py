@@ -57,3 +57,22 @@ class ProductForm(forms.ModelForm):
         if image and hasattr(image, 'size') and image.size > 2 * 1024 * 1024:
             raise forms.ValidationError('The photo is too big. Please use one under 2 MB.')
         return image
+    
+    class CheckoutForm(forms.Form):
+    phone = forms.CharField(max_length=15, label='Your phone number')
+    address = forms.CharField(
+        required=False,
+        label='Delivery address or landmark',
+        widget=forms.Textarea(attrs={'rows': 2}),
+    )
+    note = forms.CharField(
+        required=False,
+        max_length=300,
+        label='Note to the seller (optional)',
+        widget=forms.Textarea(attrs={'rows': 2}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = INPUT_CLASS
