@@ -1,0 +1,77 @@
+{% extends 'shops/dashboard_base.html' %}
+
+{% block title %}Order #{{ order.pk }} | Maduka Hub{% endblock %}
+
+{% block dash_content %}
+<a href="{% url 'seller_orders' %}" class="text-sm text-brand font-semibold hover:text-gold">&larr; All orders</a>
+
+<div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-bold text-brand">Order #{{ order.pk }}</h1>
+  <div class="flex gap-2">{% include 'shops/_status_badge.html' %}</div>
+</div>
+<p class="text-sm text-charcoal/70">Placed {{ order.created_at|date:"j M Y, H:i" }}</p>
+
+<div class="mt-5 bg-white rounded-2xl shadow-sm overflow-hidden">
+  <ul class="divide-y">
+    {% for item in order.items.all %}
+    <li class="px-4 py-3 flex items-center justify-between gap-3">
+      <span>{{ item.quantity }} &times; {{ item.product_name }}
+        <span class="text-sm text-charcoal/60">(KES {{ item.unit_price|floatformat:"0" }} each)</span>
+      </span>
+      <span class="font-semibold whitespace-nowrap">KES {{ item.subtotal|floatformat:"0" }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="px-4 py-3 border-t flex items-center justify-between">
+    <span class="font-semibold">Total</span>
+    <span class="font-bold text-brand">KES {{ order.total|floatformat:"0" }}</span>
+  </div>
+</div>
+
+<div class="mt-5 bg-white rounded-2xl shadow-sm p-4 text-sm space-y-1">
+  <p><strong>Buyer:</strong> {{ order.buyer_name }}</p>
+  <p><strong>Phone:</strong> {{ order.buyer_phone }}</p>
+  <p><strong>Receiving:</strong> {{ order.get_fulfilment_display }}</p>
+  {% if order.delivery_address %}<p><strong>Delivery address:</strong> {{ order.delivery_address }}</p>{% endif %}
+  {% if order.note %}<p><strong>Note:</strong> {{ order.note }}</p>{% endif %}
+  <div class="pt-2 flex flex-col sm:flex-row gap-2">
+    <a href="tel:+{{ order.buyer_phone }}" class="text-center border border-gray-300 font-semibold px-4 py-2 rounded-lg hover:bg-gray-50">Call buyer</a>
+  </div>
+</div>
+
+{% if order.status != 'cancelled' %}
+<div class="mt-5 bg-white rounded-2xl shadow-sm p-4">
+  <h2 class="font-semibold">Payment</h2>
+  <p class="text-sm text-charcoal/70 mt-1">
+    {% if order.is_paid %}You marked this order as paid.{% else %}When the buyer's M-Pesa payment arrives, mark the order as paid.{% endif %}
+  </p>
+  <form method="post" class="mt-3">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="toggle_paid">
+    <button type="submit" class="border border-gray-300 font-semibold px-4 py-2 rounded-lg hover:bg-gray-50">
+      {% if order.is_paid %}Mark as unpaid{% else %}Mark as paid{% endif %}
+    </button>
+  </form>
+</div>
+{% endif %}
+
+{% if order.next_statuses %}
+<div class="mt-5 bg-white rounded-2xl shadow-sm p-4">
+  <h2 class="font-semibold">Update order</h2>
+  <div class="mt-3 flex flex-col sm:flex-row gap-3">
+    {% for value, label in order.next_statuses %}
+    <form method="post"
+          {% if value == 'cancelled' %}onsubmit="return confirm('Cancel this order? The items go back into stock.');"{% endif %}>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="status">
+      <input type="hidden" name="status" value="{{ value }}">
+      <button type="submit" class="w-full font-semibold px-6 py-2.5 rounded-lg
+        {% if value == 'cancelled' %}border border-red-300 text-red-600 hover:bg-red-50{% else %}bg-brand text-white hover:opacity-90{% endif %}">
+        {% if value == 'confirmed' %}Confirm order{% elif value == 'completed' %}Mark completed{% else %}Cancel order{% endif %}
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
