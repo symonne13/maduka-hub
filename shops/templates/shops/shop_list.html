@@ -1,0 +1,68 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Browse shops | Maduka Hub{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-10">
+
+  <h1 class="text-2xl md:text-3xl font-bold text-brand">Browse shops</h1>
+  <p class="text-charcoal/70 mt-1">Find shops in Kericho and see what they sell.</p>
+
+  <!-- Search -->
+  <form method="get" class="mt-6 flex flex-col sm:flex-row gap-3">
+    {% if selected %}<input type="hidden" name="category" value="{{ selected }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by shop name or area"
+           class="flex-1 border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand">
+    <button type="submit" class="bg-brand text-white font-semibold px-6 py-2 rounded-lg hover:opacity-90">Search</button>
+  </form>
+
+  <!-- Category filter -->
+  <div class="mt-4 flex gap-2 overflow-x-auto pb-2">
+    <a href="{% url 'shop_list' %}{% if q %}?q={{ q|urlencode }}{% endif %}"
+       class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold border {% if not selected %}bg-brand text-white border-brand{% else %}bg-white border-gray-300 hover:border-brand{% endif %}">
+      All
+    </a>
+    {% for c in categories %}
+    <a href="?category={{ c.slug }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+       class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold border {% if selected == c.slug %}bg-brand text-white border-brand{% else %}bg-white border-gray-300 hover:border-brand{% endif %}">
+      {{ c.name }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Shops -->
+  {% if shops %}
+    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for shop in shops %}
+      <a href="{% url 'shop_detail' shop.slug %}"
+         class="block bg-white rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 overflow-hidden">
+
+        <div class="h-28 bg-gradient-to-br from-brand to-gold flex items-center justify-center">
+          <span class="text-5xl font-bold text-white">{{ shop.name|first|upper }}</span>
+        </div>
+
+        <div class="p-4">
+          <h2 class="text-lg font-semibold">{{ shop.name }}</h2>
+          <p class="text-sm text-charcoal/70 mt-1">
+            {% if shop.category %}{{ shop.category.name }} &bull; {% endif %}{{ shop.area }}
+          </p>
+          {% if shop.description %}
+            <p class="text-sm text-charcoal/80 mt-2">{{ shop.description|truncatechars:90 }}</p>
+          {% endif %}
+          <p class="mt-3 text-brand font-semibold">Visit shop &rarr;</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="mt-8 bg-white rounded-xl shadow-sm p-8 text-center">
+      <p class="font-semibold">No shops found</p>
+      <p class="text-charcoal/70 mt-1">Try a different search, or be the first to open a shop.</p>
+      <a href="{% url 'open_shop' %}" class="inline-block mt-4 bg-brand text-white font-semibold px-6 py-2.5 rounded-lg hover:opacity-90">
+        Open your shop
+      </a>
+    </div>
+  {% endif %}
+
+</section>
+{% endblock %}
