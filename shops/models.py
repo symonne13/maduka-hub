@@ -96,3 +96,77 @@ class Product(models.Model):
 
     def __str__(self):
         return f'{self.name} ({self.shop.name})'
+    
+    class Order(models.Model):
+    PENDING = 'pending'
+    CONFIRMED = 'confirmed'
+    COMPLETED = 'completed'
+    CANCELLED = 'cancelled'
+    STATUS_CHOICES = [
+        (PENDING, 'Pending'),
+        (CONFIRMED, 'Confirmed'),
+        (COMPLETED, 'Completed'),
+        (CANCELLED, 'Cancelled'),
+    ]
+
+    PICKUP = 'pickup'
+    DELIVERY = 'delivery'
+    FULFILMENT_CHOICES = [
+        (PICKUP, 'Pickup'),
+        (DELIVERY, 'Delivery'),
+    ]
+
+    # Which statuses an order may move to next
+    NEXT_STATUSES = {
+        PENDING: [CONFIRMED, CANCELLED],
+        CONFIRMED: [COMPLETED, CANCELLED],
+    }
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='orders')
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='orders',
+    )
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default=PENDING)
+    is_paid = models.BooleanField(default=False)
+    fulfilment = models.CharField(max_length=10, choices=FULFILMENT_CHOICES, default=PICKUP)
+
+    buyer_name = models.CharField(max_length=150)
+    buyer_phone = models.CharField(max_length=15)
+    delivery_address = models.TextField(blank=True)
+    note = models.CharField(max_length=300, blank=True)
+
+    total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    @property
+    def next_statuses(self):
+        labels = dict(self.STATUS_CHOICES)
+        return [(s, labels[s]) for s in self.NEXT_STATUSES.get(self.status, [])]
+
+    @property
+    def buyer_can_cancel(self):
+        return self.status == self.PENDING and not self.is_paid
+
+    def __str__(self):
+        return f'Order #{self.pk} - {self.shop.name}'
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True)
+    product_name = models.CharField(max_length=150)
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField()
+
+    @property
+    def subtotal(self):
+        return self.unit_price * self.quantity
+
+    def __str__(self):
+        return f'{self.quantity} x {self.product_name}'
