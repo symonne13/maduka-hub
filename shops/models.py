@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 from django.utils.text import slugify
 
 
@@ -67,6 +68,16 @@ class Shop(models.Model):
             self.slug = slug
         super().save(*args, **kwargs)
 
+    def get_absolute_url(self):
+        return reverse('shop_detail', args=[self.slug])
+
+    @property
+    def whatsapp_number(self):
+        digits = ''.join(ch for ch in self.phone if ch.isdigit())
+        if digits.startswith('0'):
+            digits = '254' + digits[1:]
+        return digits
+
     def __str__(self):
         return self.name
 
@@ -96,8 +107,9 @@ class Product(models.Model):
 
     def __str__(self):
         return f'{self.name} ({self.shop.name})'
-    
-    class Order(models.Model):
+
+
+class Order(models.Model):
     PENDING = 'pending'
     CONFIRMED = 'confirmed'
     COMPLETED = 'completed'
