@@ -1,0 +1,101 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Checkout | Maduka Hub{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-10">
+
+  <h1 class="text-2xl md:text-3xl font-bold text-brand">Checkout</h1>
+  <p class="text-charcoal/70 mt-1">Choose how you want to receive your items from each shop.</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <p class="mt-4 rounded-lg border text-sm px-4 py-2 {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700{% else %}bg-green-50 border-green-200 text-green-800{% endif %}">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" class="mt-6 space-y-6" novalidate>
+    {% csrf_token %}
+
+    {% for g in groups %}
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="bg-cream px-4 py-3 border-b flex items-center justify-between">
+        <span class="font-semibold text-brand">{{ g.shop.name }}</span>
+        <span class="text-sm text-charcoal/70">{{ g.shop.area }}</span>
+      </div>
+
+      <ul class="divide-y">
+        {% for item in g.items %}
+        <li class="px-4 py-3 flex items-center justify-between gap-3">
+          <span>{{ item.quantity }} &times; {{ item.product.name }}</span>
+          <span class="font-semibold whitespace-nowrap">KES {{ item.subtotal|floatformat:"0" }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="px-4 py-3 border-t bg-gray-50">
+        <p class="text-sm font-semibold mb-2">How do you want to get these items?</p>
+        {% for value, label in g.options %}
+        <label class="flex items-center gap-2 mb-1">
+          <input type="radio" name="fulfilment_{{ g.shop.pk }}" value="{{ value }}"
+                 {% if g.chosen == value %}checked{% endif %} class="h-4 w-4 accent-[#1F6B3A]">
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="px-4 py-3 border-t flex items-center justify-between">
+        <span class="text-sm text-charcoal/70">Shop total</span>
+        <span class="font-bold">KES {{ g.total|floatformat:"0" }}</span>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="bg-white rounded-2xl shadow-sm p-5 space-y-4">
+      <h2 class="font-semibold text-lg">Your details</h2>
+
+      <div>
+        <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold mb-1">{{ form.phone.label }}</label>
+        {{ form.phone }}
+        {% for e in form.phone.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.address.id_for_label }}" class="block text-sm font-semibold mb-1">{{ form.address.label }}</label>
+        {{ form.address }}
+        <p class="text-xs text-charcoal/60 mt-1">Only needed if you chose delivery.</p>
+        {% for e in form.address.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.note.id_for_label }}" class="block text-sm font-semibold mb-1">{{ form.note.label }}</label>
+        {{ form.note }}
+        {% for e in form.note.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm p-5">
+      <div class="flex items-center justify-between text-lg">
+        <span class="font-semibold">Total</span>
+        <span class="font-bold text-brand">KES {{ grand_total|floatformat:"0" }}</span>
+      </div>
+      <p class="text-sm text-charcoal/70 mt-2">
+        You pay each seller by M-Pesa. After you place the order, you will see the seller's number.
+      </p>
+      {% if groups|length > 1 %}
+        <p class="text-sm text-charcoal/70 mt-1">You will get {{ groups|length }} orders, one for each shop.</p>
+      {% endif %}
+
+      <div class="mt-4 flex flex-col sm:flex-row gap-3">
+        <button type="submit" class="bg-brand text-white font-semibold px-8 py-2.5 rounded-lg hover:opacity-90">
+          Place order
+        </button>
+        <a href="{% url 'cart_detail' %}" class="text-center border border-gray-300 font-semibold px-8 py-2.5 rounded-lg hover:bg-gray-50">
+          Back to cart
+        </a>
+      </div>
+    </div>
+  </form>
+
+</section>
+{% endblock %}
