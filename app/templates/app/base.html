@@ -28,28 +28,25 @@
   </script>
 
   <style>
-  /* Only hide elements when JavaScript has confirmed it is running (the "js" class) */
-  .js .reveal {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
-  }
-  .js .reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .delay-1 { transition-delay: 0.1s; }
-  .delay-2 { transition-delay: 0.2s; }
-  .delay-3 { transition-delay: 0.3s; }
-  .delay-4 { transition-delay: 0.4s; }
+    /* Only hide elements when JavaScript has confirmed it is running (the "js" class) */
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .js .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .js .reveal { opacity: 1; transform: none; transition: none; }
-  }
-</style>
-  <noscript>
-    <style>.reveal { opacity: 1; transform: none; }</style>
-  </noscript>
+    @media (prefers-reduced-motion: reduce) {
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
 </head>
 
 <body class="bg-cream text-charcoal font-sans min-h-screen flex flex-col">
@@ -63,21 +60,26 @@
         <span class="text-xl font-bold">Maduka Hub</span>
       </a>
 
+      <!-- Desktop links -->
       <div class="hidden md:flex items-center gap-6">
         <a href="{% url 'home' %}" class="hover:text-gold">Home</a>
-        <a href="#" class="hover:text-gold">Shops</a>
-        <a href="#" class="hover:text-gold">How it works</a>
-        {% if user.is_authenticated %}
-  <a href="{% url 'dashboard' %}" class="hover:text-gold">Dashboard</a>
-  <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit" class="hover:text-gold">Logout</button>
-  </form>
-{% else %}
-  <a href="{% url 'login' %}" class="hover:text-gold">Login</a>
-  <a href="{% url 'signup' %}" class="bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg hover:opacity-90">Sign up</a>
-{% endif %}
+        <a href="{% url 'shop_list' %}" class="hover:text-gold">Shops</a>
+        <a href="{% url 'home' %}#how-it-works" class="hover:text-gold">How it works</a>
+        <a href="{% url 'cart_detail' %}" class="hover:text-gold">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
 
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="hover:text-gold">Dashboard</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="hover:text-gold">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="hover:text-gold">Login</a>
+          <a href="{% url 'signup' %}" class="bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg hover:opacity-90">Sign up</a>
+        {% endif %}
+      </div>
+
+      <!-- Hamburger button (phones only) -->
       <button id="menu-btn" type="button" class="md:hidden p-2 rounded hover:bg-white/10"
               aria-label="Open menu" aria-expanded="false">
         <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -86,20 +88,24 @@
       </button>
     </nav>
 
+    <!-- Mobile menu -->
     <div id="mobile-menu" class="hidden md:hidden border-t border-white/20 px-4 pb-4 pt-2 flex-col gap-1">
       <a href="{% url 'home' %}" class="block py-2">Home</a>
-      <a href="#" class="block py-2">Shops</a>
-      <a href="#" class="block py-2">How it works</a>
+      <a href="{% url 'shop_list' %}" class="block py-2">Shops</a>
+      <a href="{% url 'home' %}#how-it-works" class="block py-2">How it works</a>
+      <a href="{% url 'cart_detail' %}" class="block py-2">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+
       {% if user.is_authenticated %}
-  <a href="{% url 'dashboard' %}" class="block py-2">Dashboard</a>
-  <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit" class="block w-full text-left py-2">Logout</button>
-  </form>
-{% else %}
-  <a href="{% url 'login' %}" class="block py-2">Login</a>
-  <a href="{% url 'signup' %}" class="block mt-2 bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg text-center">Sign up</a>
-{% endif %}
+        <a href="{% url 'dashboard' %}" class="block py-2">Dashboard</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="block w-full text-left py-2">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="block py-2">Login</a>
+        <a href="{% url 'signup' %}" class="block mt-2 bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg text-center">Sign up</a>
+      {% endif %}
+    </div>
   </header>
 
   <!-- PAGE CONTENT -->
@@ -123,8 +129,8 @@
         <h3 class="text-white font-semibold mb-3">Quick links</h3>
         <ul class="space-y-2 text-sm">
           <li><a href="{% url 'home' %}" class="hover:text-gold">Home</a></li>
-          <li><a href="#" class="hover:text-gold">Browse shops</a></li>
-          <li><a href="#" class="hover:text-gold">Open your shop</a></li>
+          <li><a href="{% url 'shop_list' %}" class="hover:text-gold">Browse shops</a></li>
+          <li><a href="{% url 'open_shop' %}" class="hover:text-gold">Open your shop</a></li>
         </ul>
       </div>
 
@@ -166,6 +172,7 @@
       &copy; {% now "Y" %} Maduka Hub. All rights reserved.
     </div>
   </footer>
+
   <script src="{% static 'js/main.js' %}" defer></script>
 </body>
 </html>
