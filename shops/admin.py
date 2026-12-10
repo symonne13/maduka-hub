@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import Category, Shop, Product
 
+from .models import Category, Order, OrderItem, Product, Shop
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
