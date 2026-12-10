@@ -1,6 +1,6 @@
 from django import forms
+
 from .models import Product, Shop
-from .models import Shop
 
 INPUT_CLASS = (
     'w-full border border-gray-300 rounded-lg px-4 py-2 '
@@ -29,6 +29,8 @@ class ShopForm(forms.ModelForm):
         self.fields['category'].required = True
         self.fields['category'].empty_label = 'Choose a category'
         self.fields['description'].widget.attrs['rows'] = 3
+
+
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
@@ -57,8 +59,9 @@ class ProductForm(forms.ModelForm):
         if image and hasattr(image, 'size') and image.size > 2 * 1024 * 1024:
             raise forms.ValidationError('The photo is too big. Please use one under 2 MB.')
         return image
-    
-    class CheckoutForm(forms.Form):
+
+
+class CheckoutForm(forms.Form):
     phone = forms.CharField(max_length=15, label='Your phone number')
     address = forms.CharField(
         required=False,
