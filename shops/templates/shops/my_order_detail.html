@@ -1,0 +1,84 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Order #{{ order.pk }} | Maduka Hub{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-10">
+
+  <a href="{% url 'my_orders' %}" class="text-sm text-brand font-semibold hover:text-gold">&larr; My orders</a>
+
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-bold text-brand">Order #{{ order.pk }}</h1>
+    <div class="flex gap-2">{% include 'shops/_status_badge.html' %}</div>
+  </div>
+  <p class="text-sm text-charcoal/70">Placed {{ order.created_at|date:"j M Y, H:i" }}</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <p class="mt-4 rounded-lg border text-sm px-4 py-2 {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700{% else %}bg-green-50 border-green-200 text-green-800{% endif %}">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+
+  {% if order.status == 'pending' or order.status == 'confirmed' %}
+    {% if not order.is_paid %}
+    <div class="mt-5 rounded-2xl bg-gold/20 border border-gold p-4">
+      <p class="font-semibold">How to pay</p>
+      <p class="text-sm mt-1">
+        Send <strong>KES {{ order.total|floatformat:"0" }}</strong> by M-Pesa to
+        <strong>{{ order.shop.phone }}</strong> ({{ order.shop.name }}). The seller will mark your order as paid.
+      </p>
+    </div>
+    {% endif %}
+  {% endif %}
+
+  <div class="mt-5 bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="bg-cream px-4 py-3 border-b">
+      <a href="{{ order.shop.get_absolute_url }}" class="font-semibold text-brand hover:text-gold">{{ order.shop.name }}</a>
+      <span class="text-sm text-charcoal/70"> &bull; {{ order.shop.area }}</span>
+    </div>
+
+    <ul class="divide-y">
+      {% for item in order.items.all %}
+      <li class="px-4 py-3 flex items-center justify-between gap-3">
+        <span>{{ item.quantity }} &times; {{ item.product_name }}
+          <span class="text-sm text-charcoal/60">(KES {{ item.unit_price|floatformat:"0" }} each)</span>
+        </span>
+        <span class="font-semibold whitespace-nowrap">KES {{ item.subtotal|floatformat:"0" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <div class="px-4 py-3 border-t flex items-center justify-between">
+      <span class="font-semibold">Total</span>
+      <span class="font-bold text-brand">KES {{ order.total|floatformat:"0" }}</span>
+    </div>
+  </div>
+
+  <div class="mt-5 bg-white rounded-2xl shadow-sm p-4 text-sm space-y-1">
+    <p><strong>Receiving:</strong> {{ order.get_fulfilment_display }}</p>
+    {% if order.delivery_address %}<p><strong>Delivery address:</strong> {{ order.delivery_address }}</p>{% endif %}
+    <p><strong>Your phone:</strong> {{ order.buyer_phone }}</p>
+    {% if order.note %}<p><strong>Your note:</strong> {{ order.note }}</p>{% endif %}
+  </div>
+
+  <div class="mt-5 flex flex-col sm:flex-row gap-3">
+    <a href="tel:+{{ order.shop.whatsapp_number }}" class="text-center bg-brand text-white font-semibold px-6 py-2.5 rounded-lg hover:opacity-90">
+      Call seller
+    </a>
+    <a href="https://wa.me/{{ order.shop.whatsapp_number }}" target="_blank" rel="noopener"
+       class="text-center bg-gold text-charcoal font-semibold px-6 py-2.5 rounded-lg hover:opacity-90">
+      WhatsApp seller
+    </a>
+    {% if order.buyer_can_cancel %}
+    <form method="post" action="{% url 'cancel_order' order.pk %}"
+          onsubmit="return confirm('Cancel this order?');">
+      {% csrf_token %}
+      <button type="submit" class="w-full text-center border border-red-300 text-red-600 font-semibold px-6 py-2.5 rounded-lg hover:bg-red-50">
+        Cancel order
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+</section>
+{% endblock %}
