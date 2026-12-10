@@ -27,7 +27,10 @@
            class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'add_product' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
           Add product
         </a>
-
+        <a href="{% url 'seller_orders' %}"
+           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'seller_orders' or request.resolver_match.url_name == 'seller_order_detail' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
+          Orders
+        </a>
       </nav>
     </aside>
 
