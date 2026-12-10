@@ -9,6 +9,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('dashboard/', include('shops.urls')),
     path('shops/', include('shops.public_urls')),
+    path('cart/', include('shops.cart_urls')),
 ]
 
 if settings.DEBUG:
