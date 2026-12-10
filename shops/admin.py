@@ -31,3 +31,17 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = ('name', 'shop', 'price', 'stock', 'is_active')
     list_filter = ('is_active', 'shop')
     search_fields = ('name', 'shop__name')
+    
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
+    readonly_fields = ('product', 'product_name', 'unit_price', 'quantity')
+    can_delete = False
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ('id', 'shop', 'buyer', 'status', 'is_paid', 'fulfilment', 'total', 'created_at')
+    list_filter = ('status', 'is_paid', 'fulfilment')
+    search_fields = ('id', 'shop__name', 'buyer__email', 'buyer_phone')
+    inlines = [OrderItemInline]
