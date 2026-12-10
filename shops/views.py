@@ -23,9 +23,13 @@ def get_user_shop(request):
 def dashboard(request):
     shop = get_user_shop(request)
     product_count = shop.products.count() if shop else 0
+    order_count = shop.orders.count() if shop else 0
+    pending_orders = shop.orders.filter(status='pending').count() if shop else 0
     return render(request, 'shops/dashboard.html', {
         'shop': shop,
         'product_count': product_count,
+        'order_count': order_count,
+        'pending_orders': pending_orders,
     })
 
 
