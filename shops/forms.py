@@ -29,3 +29,31 @@ class ShopForm(forms.ModelForm):
         self.fields['category'].required = True
         self.fields['category'].empty_label = 'Choose a category'
         self.fields['description'].widget.attrs['rows'] = 3
+class ProductForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = ['name', 'description', 'price', 'stock', 'image', 'is_active']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for name, field in self.fields.items():
+            if isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs['class'] = 'h-4 w-4 accent-[#1F6B3A]'
+            elif isinstance(field.widget, forms.ClearableFileInput):
+                field.widget.attrs['class'] = (
+                    'w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg '
+                    'file:border-0 file:bg-brand file:text-white file:font-semibold'
+                )
+            else:
+                field.widget.attrs['class'] = INPUT_CLASS
+
+        self.fields['description'].widget.attrs['rows'] = 3
+        self.fields['price'].widget.attrs['min'] = 0
+        self.fields['stock'].widget.attrs['min'] = 0
+
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+        if image and hasattr(image, 'size') and image.size > 2 * 1024 * 1024:
+            raise forms.ValidationError('The photo is too big. Please use one under 2 MB.')
+        return image
