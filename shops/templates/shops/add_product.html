@@ -1,48 +1,64 @@
 {% extends 'shops/dashboard_base.html' %}
 
-{% block title %}Add product | Maduka Hub{% endblock %}
+{% block title %}{% if product %}Edit product{% else %}Add product{% endif %} | Maduka Hub{% endblock %}
 
 {% block dash_content %}
-<h1 class="text-2xl font-bold text-brand">Add product</h1>
-<p class="text-charcoal/70 mt-1">Add an item to your shop.</p>
+<h1 class="text-2xl font-bold text-brand">{% if product %}Edit product{% else %}Add product{% endif %}</h1>
+<p class="text-charcoal/70 mt-1">{% if product %}Update the details of this item.{% else %}Add an item to your shop.{% endif %}</p>
 
-<form method="post" enctype="multipart/form-data" class="mt-6 bg-white rounded-xl shadow-sm p-6 space-y-4">
+<form method="post" enctype="multipart/form-data" class="mt-6 bg-white rounded-xl shadow-sm p-6 space-y-4" novalidate>
   {% csrf_token %}
 
   <div>
-    <label for="name" class="block text-sm font-semibold mb-1">Product name</label>
-    <input type="text" id="name" name="name" required placeholder="e.g. Gold-plated necklace"
-           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+    <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold mb-1">Product name</label>
+    {{ form.name }}
+    {% for e in form.name.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <div>
-      <label for="price" class="block text-sm font-semibold mb-1">Price (KES)</label>
-      <input type="number" id="price" name="price" required min="0" placeholder="e.g. 1500"
-             class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+      <label for="{{ form.price.id_for_label }}" class="block text-sm font-semibold mb-1">Price (KES)</label>
+      {{ form.price }}
+      {% for e in form.price.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
     </div>
     <div>
-      <label for="stock" class="block text-sm font-semibold mb-1">How many in stock?</label>
-      <input type="number" id="stock" name="stock" required min="0" placeholder="e.g. 10"
-             class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+      <label for="{{ form.stock.id_for_label }}" class="block text-sm font-semibold mb-1">How many in stock?</label>
+      {{ form.stock }}
+      {% for e in form.stock.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
     </div>
   </div>
 
   <div>
-    <label for="description" class="block text-sm font-semibold mb-1">Description</label>
-    <textarea id="description" name="description" rows="3" placeholder="Short details about the item"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand"></textarea>
+    <label for="{{ form.description.id_for_label }}" class="block text-sm font-semibold mb-1">Description</label>
+    {{ form.description }}
+    {% for e in form.description.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
   </div>
 
   <div>
-    <label for="image" class="block text-sm font-semibold mb-1">Photo</label>
-    <input type="file" id="image" name="image" accept="image/*"
+    <label for="{{ form.image.id_for_label }}" class="block text-sm font-semibold mb-1">Photo</label>
+    {% if product and product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" class="h-28 w-28 object-cover rounded-lg mb-2">
+      <p class="text-sm text-charcoal/70 mb-2">Choose a new photo below to replace this one.</p>
+    {% endif %}
+    <input type="file" name="image" id="{{ form.image.id_for_label }}" accept="image/*"
            class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand file:text-white file:font-semibold">
+    {% for e in form.image.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
   </div>
 
-  <button type="submit"
-          class="w-full sm:w-auto bg-brand text-white font-semibold px-8 py-2.5 rounded-lg hover:opacity-90">
-    Add product
-  </button>
+  <label class="flex items-center gap-2">
+    {{ form.is_active }}
+    <span>Show this product in my shop</span>
+  </label>
+
+  <div class="flex flex-col sm:flex-row gap-3">
+    <button type="submit"
+            class="bg-brand text-white font-semibold px-8 py-2.5 rounded-lg hover:opacity-90">
+      {% if product %}Save changes{% else %}Add product{% endif %}
+    </button>
+    <a href="{% url 'product_list' %}"
+       class="text-center border border-gray-300 font-semibold px-8 py-2.5 rounded-lg hover:bg-gray-50">
+      Cancel
+    </a>
+  </div>
 </form>
 {% endblock %}
