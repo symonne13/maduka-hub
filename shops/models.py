@@ -82,6 +82,30 @@ class Shop(models.Model):
         return self.name
 
 
+class ProductCategory(models.Model):
+    shop = models.ForeignKey(
+        Shop,
+        on_delete=models.CASCADE,
+        related_name='product_categories',
+    )
+    name = models.CharField(max_length=60)
+    slug = models.SlugField(max_length=70, blank=True)
+
+    class Meta:
+        verbose_name_plural = 'product categories'
+        ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(fields=['shop', 'slug'], name='unique_product_category_per_shop'),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'{self.name} ({self.shop.name})'
+
+
 class Product(models.Model):
     shop = models.ForeignKey(
         Shop,
