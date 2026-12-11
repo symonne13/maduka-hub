@@ -22,7 +22,12 @@
            class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'edit_product' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
           Products
         </a>
-
+        
+                <a href="{% url 'category_list' %}"
+           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'category_list' or request.resolver_match.url_name == 'edit_category' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
+          Categories
+        </a>
+        
         <a href="{% url 'add_product' %}"
            class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'add_product' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
           Add product
