@@ -1,0 +1,61 @@
+{% extends 'shops/dashboard_base.html' %}
+
+{% block title %}Categories | Maduka Hub{% endblock %}
+
+{% block dash_content %}
+<h1 class="text-2xl font-bold text-brand">Product categories</h1>
+<p class="text-charcoal/70 mt-1">Group your products so buyers can find them easily, for example Fruits or Rings.</p>
+
+<form method="post" class="mt-6 bg-white rounded-xl shadow-sm p-4" novalidate>
+  {% csrf_token %}
+  <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold mb-1">Add a category</label>
+  <div class="flex flex-col sm:flex-row gap-3">
+    <div class="flex-1">{{ form.name }}</div>
+    <button type="submit" class="bg-brand text-white font-semibold px-6 py-2 rounded-lg hover:opacity-90">Add</button>
+  </div>
+  {% for e in form.name.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+</form>
+
+{% if suggested %}
+<div class="mt-4 bg-gold/15 border border-gold/40 rounded-xl p-4">
+  <p class="font-semibold">Suggested for {{ shop.category.name }}</p>
+  <div class="mt-2 flex flex-wrap gap-2">
+    {% for name in suggested %}
+      <span class="rounded-full bg-white border border-gray-200 px-3 py-1 text-sm">{{ name }}</span>
+    {% endfor %}
+  </div>
+  <form method="post" action="{% url 'add_suggested_categories' %}" class="mt-3">
+    {% csrf_token %}
+    <button type="submit" class="bg-gold text-charcoal font-semibold px-5 py-2 rounded-lg hover:opacity-90">
+      Add all suggested categories
+    </button>
+  </form>
+</div>
+{% endif %}
+
+{% if categories %}
+  <ul class="mt-6 bg-white rounded-xl shadow-sm divide-y">
+    {% for category in categories %}
+    <li class="p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="font-semibold">{{ category.name }}</p>
+        <p class="text-sm text-charcoal/70">{{ category.product_count }} product{{ category.product_count|pluralize }}</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="{% url 'edit_category' category.pk %}" class="text-brand font-semibold hover:text-gold">Rename</a>
+        <form method="post" action="{% url 'delete_category' category.pk %}"
+              onsubmit="return confirm('Delete {{ category.name|escapejs }}? Its products stay in your shop without a category.');">
+          {% csrf_token %}
+          <button type="submit" class="text-red-600 font-semibold hover:underline">Delete</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="mt-6 bg-white rounded-xl shadow-sm p-8 text-center">
+    <p class="font-semibold">No categories yet</p>
+    <p class="text-charcoal/70 mt-1">Add your first one above, or use the suggestions.</p>
+  </div>
+{% endif %}
+{% endblock %}
