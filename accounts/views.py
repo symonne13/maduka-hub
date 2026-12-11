@@ -10,8 +10,8 @@ User = get_user_model()
 
 def signup_view(request):
     if request.user.is_authenticated:
-        return redirect('dashboard')
-
+        return redirect('open_shop')
+    
     form = SignupForm(request.POST or None)
 
     if request.method == 'POST' and form.is_valid():
