@@ -10,9 +10,13 @@
   {% csrf_token %}
 
   <div>
-    <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold mb-1">Product name</label>
-    {{ form.name }}
-    {% for e in form.name.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+    <label for="{{ form.category.id_for_label }}" class="block text-sm font-semibold mb-1">Category</label>
+    {{ form.category }}
+    {% for e in form.category.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+    <p class="text-xs text-charcoal/60 mt-1">
+      Group your products, for example Fruits or Rings.
+      <a href="{% url 'category_list' %}" class="text-brand font-semibold hover:text-gold">Manage categories</a>
+    </p>
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
