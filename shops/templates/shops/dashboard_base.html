@@ -13,8 +13,8 @@
           Overview
         </a>
 
-        <a href="{% url 'create_shop' %}"
-           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'create_shop' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
+                <a href="{% url 'my_shop' %}"
+           class="whitespace-nowrap px-4 py-2 rounded-lg font-semibold {% if request.resolver_match.url_name == 'my_shop' or request.resolver_match.url_name == 'edit_shop' or request.resolver_match.url_name == 'create_shop' %}bg-brand text-white{% else %}bg-white hover:bg-brand/10{% endif %}">
           My shop
         </a>
 
