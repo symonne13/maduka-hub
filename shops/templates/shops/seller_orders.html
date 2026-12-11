@@ -1,0 +1,39 @@
+{% extends 'shops/dashboard_base.html' %}
+
+{% block title %}Orders | Maduka Hub{% endblock %}
+
+{% block dash_content %}
+<h1 class="text-2xl font-bold text-brand">Orders</h1>
+<p class="text-charcoal/70 mt-1">Orders placed in your shop.</p>
+
+<div class="mt-4 flex gap-2 overflow-x-auto pb-2">
+  <a href="{% url 'seller_orders' %}"
+     class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold border {% if not status %}bg-brand text-white border-brand{% else %}bg-white border-gray-300 hover:border-brand{% endif %}">All</a>
+  {% for value, label in status_choices %}
+  <a href="?status={{ value }}"
+     class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold border {% if status == value %}bg-brand text-white border-brand{% else %}bg-white border-gray-300 hover:border-brand{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if orders %}
+  <div class="mt-4 space-y-3">
+    {% for order in orders %}
+    <a href="{% url 'seller_order_detail' order.pk %}" class="block bg-white rounded-2xl shadow-sm hover:shadow-md transition p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="font-semibold">Order #{{ order.pk }} &bull; {{ order.buyer_name }}</p>
+        <div class="flex gap-2">{% include 'shops/_status_badge.html' %}</div>
+      </div>
+      <p class="text-sm text-charcoal/70 mt-1">
+        {{ order.items.count }} item{{ order.items.count|pluralize }} &bull; {{ order.get_fulfilment_display }} &bull; {{ order.created_at|date:"j M Y, H:i" }}
+      </p>
+      <p class="mt-2 font-bold text-brand">KES {{ order.total|floatformat:"0" }}</p>
+    </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="mt-6 bg-white rounded-xl shadow-sm p-8 text-center">
+    <p class="font-semibold">No orders here yet</p>
+    <p class="text-charcoal/70 mt-1">New orders will appear here.</p>
+  </div>
+{% endif %}
+{% endblock %}
