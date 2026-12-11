@@ -1,6 +1,7 @@
 from django import forms
+from django.utils.text import slugify
 
-from .models import Product, Shop
+from .models import Product, ProductCategory, Shop
 
 INPUT_CLASS = (
     'w-full border border-gray-300 rounded-lg px-4 py-2 '
@@ -37,12 +38,36 @@ class ShopForm(forms.ModelForm):
         return logo
 
 
+class ProductCategoryForm(forms.ModelForm):
+    class Meta:
+        model = ProductCategory
+        fields = ['name']
+
+    def __init__(self, *args, shop=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.shop = shop
+        self.fields['name'].widget.attrs.update({
+            'class': INPUT_CLASS,
+            'placeholder': 'e.g. Fruits',
+        })
+
+    def clean_name(self):
+        name = self.cleaned_data['name'].strip()
+        slug = slugify(name)
+        if not slug:
+            raise forms.ValidationError('Please use letters or numbers in the name.')
+        clash = ProductCategory.objects.filter(shop=self.shop, slug=slug).exclude(pk=self.instance.pk)
+        if clash.exists():
+            raise forms.ValidationError('You already have a category with this name.')
+        return name
+
+
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ['name', 'description', 'price', 'stock', 'image', 'is_active']
+        fields = ['name', 'category', 'description', 'price', 'stock', 'image', 'is_active']
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, shop=None, **kwargs):
         super().__init__(*args, **kwargs)
 
         for name, field in self.fields.items():
@@ -59,6 +84,14 @@ class ProductForm(forms.ModelForm):
         self.fields['description'].widget.attrs['rows'] = 3
         self.fields['price'].widget.attrs['min'] = 0
         self.fields['stock'].widget.attrs['min'] = 0
+
+        # Only this shop's own categories can be chosen
+        category = self.fields['category']
+        category.queryset = (
+            ProductCategory.objects.filter(shop=shop) if shop else ProductCategory.objects.none()
+        )
+        category.empty_label = 'No category'
+        category.required = False
 
     def clean_image(self):
         image = self.cleaned_data.get('image')
