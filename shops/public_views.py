@@ -34,10 +34,17 @@ def shop_detail(request, slug):
     if not shop.is_approved and not is_owner:
         raise Http404
 
-    products = shop.products.filter(is_active=True)
+    products = shop.products.filter(is_active=True).select_related('category')
+    product_categories = shop.product_categories.filter(products__is_active=True).distinct()
+
+    selected = request.GET.get('category', '').strip()
+    if selected:
+        products = products.filter(category__slug=selected)
 
     return render(request, 'shops/shop_detail.html', {
         'shop': shop,
         'products': products,
+        'product_categories': product_categories,
+        'selected': selected,
         'is_owner': is_owner,
     })
