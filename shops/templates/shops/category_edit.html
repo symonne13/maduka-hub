@@ -1,0 +1,20 @@
+{% extends 'shops/dashboard_base.html' %}
+
+{% block title %}Rename category | Maduka Hub{% endblock %}
+
+{% block dash_content %}
+<h1 class="text-2xl font-bold text-brand">Rename category</h1>
+
+<form method="post" class="mt-6 bg-white rounded-xl shadow-sm p-6 space-y-4" novalidate>
+  {% csrf_token %}
+  <div>
+    <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold mb-1">Category name</label>
+    {{ form.name }}
+    {% for e in form.name.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+  </div>
+  <div class="flex flex-col sm:flex-row gap-3">
+    <button type="submit" class="bg-brand text-white font-semibold px-8 py-2.5 rounded-lg hover:opacity-90">Save</button>
+    <a href="{% url 'category_list' %}" class="text-center border border-gray-300 font-semibold px-8 py-2.5 rounded-lg hover:bg-gray-50">Cancel</a>
+  </div>
+</form>
+{% endblock %}
