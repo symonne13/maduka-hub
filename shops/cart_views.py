@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
 
 from .cart import Cart
 from .models import Product
@@ -22,13 +23,13 @@ def _quantity(request, default=1):
         return default
 
 
+@login_required
 def cart_detail(request):
     cart = Cart(request)
     return render(request, 'shops/cart.html', {
         'groups': cart.groups(),
         'grand_total': cart.total(),
     })
-
 
 @require_POST
 def cart_add(request, product_id):
