@@ -62,6 +62,21 @@
     {% endfor %}
   {% endif %}
 
+  {% if product_categories %}
+  <div class="mt-4 flex gap-2 overflow-x-auto pb-2">
+    <a href="{{ shop.get_absolute_url }}"
+       class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold border {% if not selected %}bg-brand text-white border-brand{% else %}bg-white border-gray-300 hover:border-brand{% endif %}">
+      All
+    </a>
+    {% for c in product_categories %}
+    <a href="?category={{ c.slug }}"
+       class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold border {% if selected == c.slug %}bg-brand text-white border-brand{% else %}bg-white border-gray-300 hover:border-brand{% endif %}">
+      {{ c.name }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   {% if products %}
     <div class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
       {% for product in products %}
@@ -73,6 +88,7 @@
         {% endif %}
 
         <div class="p-3 md:p-4 flex-1 flex flex-col">
+          {% if product.category %}<p class="text-xs text-charcoal/60">{{ product.category.name }}</p>{% endif %}
           <h3 class="font-semibold">{{ product.name }}</h3>
           <p class="text-brand font-bold mt-1">KES {{ product.price|floatformat:"0" }}</p>
           {% if product.in_stock %}
@@ -87,7 +103,7 @@
           {% if product.in_stock and not is_owner %}
           <form method="post" action="{% url 'cart_add' product.pk %}" class="mt-auto pt-3 flex gap-2">
             {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.path }}">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"
                    aria-label="Quantity"
                    class="w-14 border border-gray-300 rounded-lg px-2 py-1.5 text-center focus:outline-none focus:ring-2 focus:ring-brand">
@@ -102,10 +118,8 @@
     </div>
   {% else %}
     <div class="mt-6 bg-white rounded-xl shadow-sm p-8 text-center">
-      <p class="font-semibold">No products yet</p>
-      <p class="text-charcoal/70 mt-1">This shop hasn't added any items. Check back soon.</p>
+      <p class="font-semibold">No products here</p>
+      <p class="text-charcoal/70 mt-1">Nothing in this section yet. Check back soon.</p>
     </div>
   {% endif %}
 </section>
-
-{% endblock %}
