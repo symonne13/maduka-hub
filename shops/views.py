@@ -88,7 +88,7 @@ def product_list(request):
         messages.info(request, 'Create your shop first, then you can add products.')
         return redirect('create_shop')
 
-    products = shop.products.all()
+    products = shop.products.select_related('category')
     return render(request, 'shops/product_list.html', {'shop': shop, 'products': products})
 
 
@@ -99,7 +99,7 @@ def add_product(request):
         messages.info(request, 'Create your shop first, then you can add products.')
         return redirect('create_shop')
 
-    form = ProductForm(request.POST or None, request.FILES or None)
+    form = ProductForm(request.POST or None, request.FILES or None, shop=shop)
 
     if request.method == 'POST' and form.is_valid():
         product = form.save(commit=False)
@@ -118,7 +118,7 @@ def edit_product(request, pk):
         return redirect('create_shop')
 
     product = get_object_or_404(shop.products, pk=pk)
-    form = ProductForm(request.POST or None, request.FILES or None, instance=product)
+    form = ProductForm(request.POST or None, request.FILES or None, instance=product, shop=shop)
 
     if request.method == 'POST' and form.is_valid():
         form.save()
