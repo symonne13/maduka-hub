@@ -4,6 +4,8 @@ from .models import Category, Shop, Product
 
 from .models import Category, Order, OrderItem, Product, Shop
 
+from .models import Category, Order, OrderItem, Product, ProductCategory, Shop
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug')
@@ -45,3 +47,9 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ('status', 'is_paid', 'fulfilment')
     search_fields = ('id', 'shop__name', 'buyer__email', 'buyer_phone')
     inlines = [OrderItemInline]
+    
+@admin.register(ProductCategory)
+class ProductCategoryAdmin(admin.ModelAdmin):
+    list_display = ('name', 'shop', 'slug')
+    list_filter = ('shop',)
+    search_fields = ('name', 'shop__name')    
