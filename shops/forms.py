@@ -12,7 +12,7 @@ class ShopForm(forms.ModelForm):
     class Meta:
         model = Shop
         fields = [
-            'name', 'category', 'description',
+            'name', 'category', 'description', 'logo',
             'area', 'landmark', 'map_link', 'phone',
             'offers_pickup', 'offers_delivery',
         ]
@@ -29,6 +29,12 @@ class ShopForm(forms.ModelForm):
         self.fields['category'].required = True
         self.fields['category'].empty_label = 'Choose a category'
         self.fields['description'].widget.attrs['rows'] = 3
+
+    def clean_logo(self):
+        logo = self.cleaned_data.get('logo')
+        if logo and hasattr(logo, 'size') and logo.size > 2 * 1024 * 1024:
+            raise forms.ValidationError('The logo is too big. Please use one under 2 MB.')
+        return logo
 
 
 class ProductForm(forms.ModelForm):
