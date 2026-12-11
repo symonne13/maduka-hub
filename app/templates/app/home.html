@@ -33,14 +33,14 @@
       Open your own shop, list what you sell, and buy from other local businesses, all in one place.
     </p>
 
-    <div class="reveal delay-3 mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-      <a href="{% url 'signup' %}"
+        <div class="reveal delay-3 mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="{% url 'open_shop' %}"
          class="bg-gold text-charcoal font-semibold px-6 py-3 rounded-lg hover:opacity-90">
         Open your shop
       </a>
-      <a href="#how-it-works"
+      <a href="{% url 'signup' %}"
          class="border-2 border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-brand transition">
-        See how it works
+        Create your shop
       </a>
     </div>
 
