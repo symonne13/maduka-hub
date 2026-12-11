@@ -49,9 +49,10 @@
   </style>
 </head>
 
-<body class="bg-cream text-charcoal font-sans min-h-screen flex flex-col">
+<body class="{% block body_class %}bg-cream{% endblock %} text-charcoal font-sans min-h-screen flex flex-col">
 
-  <!-- STICKY NAVBAR -->
+  {% block site_header %}
+  <!-- STICKY NAVBAR (public site) -->
   <header id="site-header" class="sticky top-0 z-50 bg-brand text-white transition-shadow duration-300">
     <nav class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
 
@@ -65,10 +66,9 @@
         <a href="{% url 'home' %}" class="hover:text-gold">Home</a>
         <a href="{% url 'shop_list' %}" class="hover:text-gold">Shops</a>
         <a href="{% url 'home' %}#how-it-works" class="hover:text-gold">How it works</a>
-        <a href="{% url 'cart_detail' %}" class="hover:text-gold">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
-        <a href="{% url 'my_orders' %}" class="hover:text-gold">My orders</a>
+
         {% if user.is_authenticated %}
-          <a href="{% url 'dashboard' %}" class="hover:text-gold">Dashboard</a>
+          <a href="{% url 'dashboard' %}" class="bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg hover:opacity-90">Dashboard</a>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit" class="hover:text-gold">Logout</button>
@@ -93,10 +93,9 @@
       <a href="{% url 'home' %}" class="block py-2">Home</a>
       <a href="{% url 'shop_list' %}" class="block py-2">Shops</a>
       <a href="{% url 'home' %}#how-it-works" class="block py-2">How it works</a>
-      <a href="{% url 'cart_detail' %}" class="block py-2">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
-      <a href="{% url 'my_orders' %}" class="block py-2">My orders</a>
+
       {% if user.is_authenticated %}
-        <a href="{% url 'dashboard' %}" class="block py-2">Dashboard</a>
+        <a href="{% url 'dashboard' %}" class="block mt-2 bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg text-center">Dashboard</a>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
           <button type="submit" class="block w-full text-left py-2">Logout</button>
@@ -107,12 +106,14 @@
       {% endif %}
     </div>
   </header>
+  {% endblock %}
 
   <!-- PAGE CONTENT -->
   <main class="flex-grow">
     {% block content %}{% endblock %}
   </main>
 
+  {% block site_footer %}
   <!-- GREEN FOOTER (matches the navbar) -->
   <footer class="bg-brand text-white/80">
     <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -172,6 +173,7 @@
       &copy; {% now "Y" %} Maduka Hub. All rights reserved.
     </div>
   </footer>
+  {% endblock %}
 
   <script src="{% static 'js/main.js' %}" defer></script>
 </body>
