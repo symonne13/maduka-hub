@@ -37,7 +37,7 @@ class Shop(models.Model):
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True, blank=True)
     description = models.TextField(blank=True)
-
+    logo = models.ImageField(upload_to='shops/', blank=True)
     # Location (area and landmark instead of a formal address)
     area = models.CharField(max_length=100)
     landmark = models.CharField(max_length=150, blank=True)
@@ -53,7 +53,7 @@ class Shop(models.Model):
     is_approved = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
-
+    
     class Meta:
         ordering = ['-created_at']
 
