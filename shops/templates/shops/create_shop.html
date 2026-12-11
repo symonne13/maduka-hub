@@ -1,13 +1,38 @@
 {% extends 'shops/dashboard_base.html' %}
 
-{% block title %}My shop | Maduka Hub{% endblock %}
+{% block title %}{% if shop %}Edit shop{% else %}Create shop{% endif %} | Maduka Hub{% endblock %}
 
 {% block dash_content %}
 <h1 class="text-2xl font-bold text-brand">{% if shop %}Edit your shop{% else %}Create your shop{% endif %}</h1>
 <p class="text-charcoal/70 mt-1">Tell buyers about your shop.</p>
 
-<form method="post" class="mt-6 bg-white rounded-xl shadow-sm p-6 space-y-4" novalidate>
+<form method="post" enctype="multipart/form-data" class="mt-6 bg-white rounded-xl shadow-sm p-6 space-y-4" novalidate>
   {% csrf_token %}
+
+  <!-- Logo -->
+  <div>
+    <label for="{{ form.logo.id_for_label }}" class="block text-sm font-semibold mb-1">Shop logo (your shop's profile picture)</label>
+    <div class="flex items-center gap-4">
+      <div class="h-20 w-20 rounded-full overflow-hidden bg-cream border border-gray-200 flex items-center justify-center shrink-0">
+        {% if shop and shop.logo %}
+          <img src="{{ shop.logo.url }}" alt="Current logo" class="h-full w-full object-cover">
+        {% else %}
+          <span class="text-xs text-charcoal/50">No logo</span>
+        {% endif %}
+      </div>
+      <div class="flex-1 min-w-0">
+        <input type="file" name="logo" id="{{ form.logo.id_for_label }}" accept="image/*"
+               class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand file:text-white file:font-semibold">
+        {% if shop and shop.logo %}
+          <label class="flex items-center gap-2 mt-2 text-sm text-red-600">
+            <input type="checkbox" name="logo-clear" class="h-4 w-4"> Remove current logo
+          </label>
+        {% endif %}
+        <p class="text-xs text-charcoal/60 mt-1">A square picture under 2 MB works best.</p>
+      </div>
+    </div>
+    {% for e in form.logo.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+  </div>
 
   <div>
     <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold mb-1">Shop name</label>
@@ -64,9 +89,13 @@
     </label>
   </fieldset>
 
-  <button type="submit"
-          class="w-full sm:w-auto bg-brand text-white font-semibold px-8 py-2.5 rounded-lg hover:opacity-90">
-    {% if shop %}Save changes{% else %}Create shop{% endif %}
-  </button>
+  <div class="flex flex-col sm:flex-row gap-3">
+    <button type="submit" class="bg-brand text-white font-semibold px-8 py-2.5 rounded-lg hover:opacity-90">
+      {% if shop %}Save changes{% else %}Create shop{% endif %}
+    </button>
+    {% if shop %}
+    <a href="{% url 'my_shop' %}" class="text-center border border-gray-300 font-semibold px-8 py-2.5 rounded-lg hover:bg-gray-50">Cancel</a>
+    {% endif %}
+  </div>
 </form>
 {% endblock %}
