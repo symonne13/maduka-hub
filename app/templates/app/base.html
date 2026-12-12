@@ -5,25 +5,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1F6B3A">
+  <meta name="theme-color" content="#4B0082">
+
   <title>{% block title %}Maduka Hub | Shops together in Kericho{% endblock %}</title>
 
-  <!-- Website favicon -->
-  <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
-  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'images/logo-192.png' %}">
-  <link rel="icon" type="image/png" sizes="512x512" href="{% static 'images/logo-512.png' %}">
-  <link rel="apple-touch-icon" href="{% static 'images/logo-192.png' %}">
+  <!-- Maduka Hub logo and favicon -->
+  <link rel="icon" type="image/png" href="{% static 'images/maduka-hub-logo.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'images/maduka-hub-logo.png' %}">
 
   <script src="https://cdn.tailwindcss.com"></script>
+
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            brand: '#1F6B3A',
-            gold: '#E8A317',
-            cream: '#FAF7F0',
-            charcoal: '#1F2937',
+            brand: '#4B0082',
+            gold: '#F4B400',
+            cream: '#F3E8FF',
+            charcoal: '#1F1F1F',
           },
           fontFamily: {
             sans: ['"Times New Roman"', 'Times', 'serif'],
@@ -34,7 +34,9 @@
   </script>
 
   <style>
-    html { scroll-padding-top: 6rem; }
+    html {
+      scroll-padding-top: 6rem;
+    }
 
     .js .reveal {
       opacity: 0;
@@ -66,16 +68,22 @@
 
 {% block site_header %}
 <header id="site-header" class="sticky top-0 z-50 bg-brand text-white shadow-md transition-shadow duration-300">
+
   <nav class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
 
-    <!-- Logo -->
+    <!-- Brand logo -->
     <a href="{% url 'home' %}" class="flex items-center gap-3">
-      <img src="{% static 'images/logo.svg' %}" alt="Maduka Hub logo" class="h-12 w-12">
+      <img
+        src="{% static 'images/maduka-hub-logo.png' %}"
+        alt="Maduka Hub logo"
+        class="h-12 w-12 object-contain rounded-full"
+      >
       <span class="text-2xl font-bold tracking-tight">Maduka Hub</span>
     </a>
 
     <!-- Desktop navigation -->
     <div class="hidden lg:flex items-center gap-5 xl:gap-8 text-base xl:text-lg font-semibold">
+
       {% with n=request.resolver_match.url_name %}
 
       <a href="{% url 'home' %}"
@@ -88,58 +96,68 @@
         How it works
       </a>
 
-      <!-- Public shop directory: available to everyone -->
       <a href="{% url 'shop_list' %}"
          class="py-2 border-b-2 {% if n == 'shop_list' or n == 'shop_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
         Shops
       </a>
 
-      {% if user.is_authenticated %}
-        <a href="{% url 'cart_detail' %}"
-           class="py-2 border-b-2 {% if n == 'cart_detail' or n == 'checkout' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
-          Cart{% if cart_count %} ({{ cart_count }}){% endif %}
-        </a>
+      <!-- Cart is available to guests and signed-in users -->
+      <a href="{% url 'cart_detail' %}"
+         class="py-2 border-b-2 {% if n == 'cart_detail' or n == 'checkout' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
+        Cart{% if cart_count %} ({{ cart_count }}){% endif %}
+      </a>
 
-        <a href="{% url 'my_orders' %}"
-           class="py-2 border-b-2 {% if n == 'my_orders' or n == 'my_order_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
-          My orders
-        </a>
-      {% endif %}
+      <!-- Guests can click My Orders and be redirected to login -->
+      <a href="{% url 'my_orders' %}"
+         class="py-2 border-b-2 {% if n == 'my_orders' or n == 'my_order_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
+        My orders
+      </a>
 
       {% endwith %}
 
       {% if user.is_authenticated %}
+
         <a href="{% url 'dashboard' %}"
-           class="bg-gold text-charcoal font-bold px-6 py-2.5 rounded-lg hover:opacity-90">
+           class="bg-gold text-charcoal font-bold px-6 py-2.5 rounded-lg hover:opacity-90 transition">
           Dashboard
         </a>
 
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
-          <button type="submit" class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">
+          <button type="submit"
+                  class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">
             Logout
           </button>
         </form>
+
       {% else %}
-        <a href="{% url 'login' %}" class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">
+
+        <a href="{% url 'login' %}"
+           class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">
           Login
         </a>
 
         <a href="{% url 'signup' %}"
-           class="bg-gold text-charcoal font-bold px-6 py-2.5 rounded-lg hover:opacity-90">
+           class="bg-gold text-charcoal font-bold px-6 py-2.5 rounded-lg hover:opacity-90 transition">
           Sign up
         </a>
+
       {% endif %}
+
     </div>
 
     <!-- Mobile menu button -->
     <button id="menu-btn" type="button"
             class="lg:hidden p-2 rounded-lg hover:bg-white/10"
             aria-label="Open menu" aria-expanded="false">
-      <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+
+      <svg class="h-8 w-8" fill="none" stroke="currentColor"
+           stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
       </svg>
+
     </button>
+
   </nav>
 
   <!-- Mobile navigation -->
@@ -150,23 +168,27 @@
       Home
     </a>
 
-    <a href="{% url 'home' %}#how-it-works" class="block py-3 border-b border-white/10">
+    <a href="{% url 'home' %}#how-it-works"
+       class="block py-3 border-b border-white/10">
       How it works
     </a>
 
-    <!-- Public shop directory: available to everyone -->
-    <a href="{% url 'shop_list' %}" class="block py-3 border-b border-white/10">
+    <a href="{% url 'shop_list' %}"
+       class="block py-3 border-b border-white/10">
       Shops
     </a>
 
-    {% if user.is_authenticated %}
-      <a href="{% url 'cart_detail' %}" class="block py-3 border-b border-white/10">
-        Cart{% if cart_count %} ({{ cart_count }}){% endif %}
-      </a>
+    <a href="{% url 'cart_detail' %}"
+       class="block py-3 border-b border-white/10">
+      Cart{% if cart_count %} ({{ cart_count }}){% endif %}
+    </a>
 
-      <a href="{% url 'my_orders' %}" class="block py-3 border-b border-white/10">
-        My orders
-      </a>
+    <a href="{% url 'my_orders' %}"
+       class="block py-3 border-b border-white/10">
+      My orders
+    </a>
+
+    {% if user.is_authenticated %}
 
       <a href="{% url 'dashboard' %}"
          class="block mt-4 bg-gold text-charcoal font-bold px-4 py-3 rounded-lg text-center">
@@ -181,7 +203,9 @@
       </form>
 
     {% else %}
-      <a href="{% url 'login' %}" class="block py-3 border-b border-white/10">
+
+      <a href="{% url 'login' %}"
+         class="block py-3 border-b border-white/10">
         Login
       </a>
 
@@ -189,83 +213,147 @@
          class="block mt-4 bg-gold text-charcoal font-bold px-4 py-3 rounded-lg text-center">
         Sign up
       </a>
+
     {% endif %}
+
   </div>
+
 </header>
 {% endblock %}
+
 
 <!-- PAGE CONTENT -->
 <main class="flex-grow">
   {% block content %}{% endblock %}
 </main>
 
+
 {% block site_footer %}
 <footer class="bg-brand text-white/80">
+
   <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
 
+    <!-- Brand information -->
     <div>
       <div class="flex items-center gap-2 mb-3">
-        <img src="{% static 'images/logo.svg' %}" alt="" class="h-8 w-8">
+        <img
+          src="{% static 'images/maduka-hub-logo.png' %}"
+          alt=""
+          class="h-9 w-9 object-contain rounded-full"
+        >
         <span class="text-lg font-bold text-white">Maduka Hub</span>
       </div>
-      <p class="text-sm">Many shops, one place. Buy and sell with people in Kericho.</p>
+
+      <p class="text-sm">
+        Many shops, one place. Buy and sell with people in Kericho.
+      </p>
+
+      <p class="text-gold text-xs font-semibold tracking-widest mt-3">
+        SHOP • CONNECT • GROW
+      </p>
     </div>
 
+    <!-- Quick links -->
     <div>
       <h3 class="text-white font-semibold mb-3">Quick links</h3>
+
       <ul class="space-y-2 text-sm">
+
         <li>
-          <a href="{% url 'home' %}" class="hover:text-gold">Home</a>
+          <a href="{% url 'home' %}" class="hover:text-gold">
+            Home
+          </a>
         </li>
+
         <li>
-          <a href="{% url 'shop_list' %}" class="hover:text-gold">Browse shops</a>
+          <a href="{% url 'shop_list' %}" class="hover:text-gold">
+            Browse shops
+          </a>
         </li>
+
         <li>
-          <a href="{% url 'open_shop' %}" class="hover:text-gold">Open your shop</a>
+          <a href="{% url 'cart_detail' %}" class="hover:text-gold">
+            My cart
+          </a>
         </li>
+
+        <li>
+          <a href="{% url 'open_shop' %}" class="hover:text-gold">
+            Open your shop
+          </a>
+        </li>
+
       </ul>
     </div>
 
+    <!-- Contact information -->
     <div>
       <h3 class="text-white font-semibold mb-3">Contact</h3>
+
       <ul class="space-y-3 text-sm">
 
         <li>
-          <a href="tel:+254725560621" class="flex items-center gap-3 hover:text-gold">
-            <svg class="h-5 w-5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a1.125 1.125 0 0 0-1.173.417l-.97 1.293a1.125 1.125 0 0 1-1.21.38 12.035 12.035 0 0 1-7.143-7.143 1.125 1.125 0 0 1 .38-1.21l1.293-.97c.363-.272.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/>
+          <a href="tel:+254725560621"
+             class="flex items-center gap-3 hover:text-gold">
+
+            <svg class="h-5 w-5 text-gold shrink-0"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" viewBox="0 0 24 24"
+                 aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a1.125 1.125 0 0 0-1.173.417l-.97 1.293a1.125 1.125 0 0 1-1.21.38 12.035 12.035 0 0 1-7.143-7.143 1.125 1.125 0 0 1 .38-1.21l1.293-.97c.363-.272.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/>
             </svg>
+
             <span>0725 560 621</span>
           </a>
         </li>
 
         <li>
-          <a href="mailto:contact@gmail.com" class="flex items-center gap-3 hover:text-gold">
-            <svg class="h-5 w-5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>
+          <a href="mailto:contact@gmail.com"
+             class="flex items-center gap-3 hover:text-gold">
+
+            <svg class="h-5 w-5 text-gold shrink-0"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" viewBox="0 0 24 24"
+                 aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>
             </svg>
+
             <span>contact@gmail.com</span>
           </a>
         </li>
 
         <li class="flex items-center gap-3">
-          <svg class="h-5 w-5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
+
+          <svg class="h-5 w-5 text-gold shrink-0"
+               fill="none" stroke="currentColor"
+               stroke-width="1.8" viewBox="0 0 24 24"
+               aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
           </svg>
+
           <span>Kericho, Kenya</span>
         </li>
 
       </ul>
     </div>
+
   </div>
 
+  <!-- Copyright -->
   <div class="border-t border-white/20 text-center text-sm py-4">
     &copy; {% now "Y" %} Maduka Hub. All rights reserved.
   </div>
+
 </footer>
 {% endblock %}
 
+
 <script src="{% static 'js/main.js' %}" defer></script>
+
 </body>
 </html>

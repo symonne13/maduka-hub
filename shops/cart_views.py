@@ -23,7 +23,7 @@ def _quantity(request, default=1):
         return default
 
 
-@login_required
+
 def cart_detail(request):
     cart = Cart(request)
     return render(request, 'shops/cart.html', {
