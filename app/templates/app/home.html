@@ -1,3 +1,4 @@
+
 {% extends 'app/base.html' %}
 {% load static %}
 
@@ -6,89 +7,154 @@
 {% block content %}
 
 <!-- 1. HERO -->
-<section class="relative min-h-[95vh] flex items-center overflow-hidden text-white bg-brand bg-cover bg-center"
-         style="background-image: url('{% static 'images/hero.jpg' %}');">
+<section
+  class="relative min-h-[90vh] flex items-center overflow-hidden text-white bg-brand bg-cover bg-center"
+  style="background-image: url('{% static 'images/hero.jpg' %}');"
+>
 
-  <!-- Light dark overlay so the photo stays sharp and the text stays readable -->
-  <div class="absolute inset-0 bg-gradient-to-b from-black/50 to-brand/60"></div>
+  <!-- Brand-coloured overlay -->
+ <div class="absolute inset-0 bg-gradient-to-r from-charcoal/35 via-brand/20 to-brand/10"></div>
 
-  <!-- Colorful circles (decoration only) -->
-  <div class="absolute -top-8 -left-8 h-28 w-28 md:h-44 md:w-44 rounded-full bg-gold/90" aria-hidden="true"></div>
-  <div class="absolute top-16 -right-6 h-20 w-20 md:h-32 md:w-32 rounded-full bg-emerald-400/90" aria-hidden="true"></div>
-  <div class="absolute bottom-6 left-6 h-10 w-10 md:h-16 md:w-16 rounded-full bg-orange-400/90" aria-hidden="true"></div>
-  <div class="absolute -bottom-10 right-10 h-24 w-24 md:h-40 md:w-40 rounded-full bg-sky-400/80" aria-hidden="true"></div>
-  <div class="absolute top-1/2 left-1/4 h-6 w-6 md:h-10 md:w-10 rounded-full bg-pink-400/90" aria-hidden="true"></div>
+  <!-- Decorative brand shapes -->
+  <div class="absolute -top-12 -left-12 h-36 w-36 md:h-48 md:w-48 rounded-full bg-gold/80" aria-hidden="true"></div>
 
-  <div class="relative w-full max-w-3xl mx-auto px-4 py-20 md:py-28 text-center">
+  <div class="absolute top-20 -right-8 h-24 w-24 md:h-36 md:w-36 rounded-full bg-white/15" aria-hidden="true"></div>
 
-    <span class="reveal inline-block rounded-full bg-black/30 border border-white/30 px-4 py-1 text-sm">
+  <div class="absolute bottom-8 left-8 h-12 w-12 md:h-16 md:w-16 rounded-full bg-gold/70" aria-hidden="true"></div>
+
+  <div class="absolute -bottom-12 right-12 h-28 w-28 md:h-40 md:w-40 rounded-full bg-white/10" aria-hidden="true"></div>
+
+  <div class="absolute top-1/2 left-1/4 h-5 w-5 md:h-8 md:w-8 rounded-full bg-gold/80" aria-hidden="true"></div>
+
+  <!-- Hero content -->
+  <div class="relative w-full max-w-4xl mx-auto px-4 py-20 md:py-28 text-center">
+
+    <span class="reveal inline-block rounded-full bg-white/10 border border-white/30 px-5 py-2 text-sm font-semibold tracking-wide backdrop-blur-sm">
       Kericho's online marketplace
     </span>
 
-    <h1 class="reveal delay-1 mt-5 text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-      Many shops, <span class="text-gold">one place</span>
+    <h1 class="reveal delay-1 mt-6 text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
+      Many shops,
+      <span class="text-gold">one place.</span>
     </h1>
 
-    <p class="reveal delay-2 mt-4 text-lg max-w-xl mx-auto">
-      Open your own shop, list what you sell, and buy from other local businesses, all in one place.
+    <p class="reveal delay-2 mt-5 text-lg md:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed">
+      Open your own shop, showcase your products and discover local businesses.
+      Buy and sell conveniently, all in one place.
     </p>
 
-        <div class="reveal delay-3 mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-      <a href="{% url 'open_shop' %}"
-         class="bg-gold text-charcoal font-semibold px-6 py-3 rounded-lg hover:opacity-90">
+    <!-- Hero buttons -->
+    <div class="reveal delay-3 mt-9 flex flex-col sm:flex-row gap-4 justify-center">
+
+      <a
+        href="{% url 'open_shop' %}"
+        class="inline-flex justify-center items-center bg-gold text-charcoal font-bold px-8 py-3.5 rounded-xl shadow-lg hover:brightness-105 hover:-translate-y-1 transition duration-300"
+      >
         Open your shop
       </a>
-            {% if user.is_authenticated %}
-      <a href="{% url 'shop_list' %}"
-         class="border-2 border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-brand transition">
+
+      <a
+        href="{% url 'shop_list' %}"
+        class="inline-flex justify-center items-center border-2 border-white/80 text-white font-bold px-8 py-3.5 rounded-xl hover:bg-white hover:text-brand transition duration-300"
+      >
         Browse shops
       </a>
-      {% else %}
-      <a href="{% url 'signup' %}"
-         class="border-2 border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-brand transition">
-        Create your shop
-      </a>
-      {% endif %}
+
     </div>
 
-    <ul class="reveal delay-4 mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/90">
-      <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-gold"></span>Free to open</li>
-      <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-gold"></span>Pay with M-Pesa</li>
-      <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-gold"></span>Made for Kericho</li>
+    <!-- Marketplace highlights -->
+    <ul class="reveal delay-4 mt-10 flex flex-wrap justify-center gap-x-8 gap-y-4 text-sm text-white/90">
+
+      <li class="flex items-center gap-2">
+        <span class="h-2.5 w-2.5 rounded-full bg-gold"></span>
+        Free to open
+      </li>
+
+      <li class="flex items-center gap-2">
+        <span class="h-2.5 w-2.5 rounded-full bg-gold"></span>
+        Pay with M-Pesa
+      </li>
+
+      <li class="flex items-center gap-2">
+        <span class="h-2.5 w-2.5 rounded-full bg-gold"></span>
+        Made for Kericho
+      </li>
+
     </ul>
+
   </div>
 </section>
 
 
 <!-- 2. HOW IT WORKS -->
-<section id="how-it-works" class="bg-white py-14">
+<section id="how-it-works" class="bg-white py-16 md:py-20">
+
   <div class="max-w-5xl mx-auto px-4">
-    <h2 class="reveal text-2xl md:text-3xl font-bold text-brand text-center">How it works</h2>
-    <p class="reveal delay-1 mt-2 text-center text-charcoal/70">Start selling in three simple steps.</p>
 
-    <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <h2 class="reveal text-2xl md:text-3xl font-bold text-brand text-center">
+      How it works
+    </h2>
 
+    <p class="reveal delay-1 mt-3 text-center text-charcoal/70">
+      Start selling in three simple steps.
+    </p>
+
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- Step 1 -->
       <div class="reveal">
-        <div class="h-full bg-cream border border-gray-200 rounded-2xl p-6 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="mx-auto h-14 w-14 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">1</div>
-          <h3 class="mt-4 text-lg font-semibold">Open your shop</h3>
-          <p class="mt-2 text-charcoal/70">Sign up, name your shop and choose a category. It takes only a few minutes.</p>
+        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
+
+          <div class="mx-auto h-14 w-14 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">
+            1
+          </div>
+
+          <h3 class="mt-5 text-lg font-bold text-charcoal">
+            Open your shop
+          </h3>
+
+          <p class="mt-3 text-charcoal/70 leading-relaxed">
+            Sign up, name your shop and choose a category. It takes only a few minutes.
+          </p>
+
         </div>
       </div>
 
+      <!-- Step 2 -->
       <div class="reveal delay-1">
-        <div class="h-full bg-cream border border-gray-200 rounded-2xl p-6 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="mx-auto h-14 w-14 rounded-full bg-gold text-charcoal text-2xl font-bold flex items-center justify-center">2</div>
-          <h3 class="mt-4 text-lg font-semibold">Add your items</h3>
-          <p class="mt-2 text-charcoal/70">List what you sell with a photo, a price and how many you have in stock.</p>
+        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
+
+          <div class="mx-auto h-14 w-14 rounded-full bg-gold text-charcoal text-2xl font-bold flex items-center justify-center">
+            2
+          </div>
+
+          <h3 class="mt-5 text-lg font-bold text-charcoal">
+            Add your items
+          </h3>
+
+          <p class="mt-3 text-charcoal/70 leading-relaxed">
+            List what you sell with a photo, a price and how many you have in stock.
+          </p>
+
         </div>
       </div>
 
+      <!-- Step 3 -->
       <div class="reveal delay-2">
-        <div class="h-full bg-cream border border-gray-200 rounded-2xl p-6 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="mx-auto h-14 w-14 rounded-full bg-orange-500 text-white text-2xl font-bold flex items-center justify-center">3</div>
-          <h3 class="mt-4 text-lg font-semibold">Sell and buy</h3>
-          <p class="mt-2 text-charcoal/70">Get orders from people nearby, or browse other shops and buy what you need.</p>
+        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
+
+          <div class="mx-auto h-14 w-14 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">
+            3
+          </div>
+
+          <h3 class="mt-5 text-lg font-bold text-charcoal">
+            Sell and buy
+          </h3>
+
+          <p class="mt-3 text-charcoal/70 leading-relaxed">
+            Get orders from people nearby, or browse other shops and buy what you need.
+          </p>
+
         </div>
       </div>
 
@@ -98,24 +164,41 @@
 
 
 <!-- 3. CALL TO ACTION -->
-<section class="bg-cream px-4 py-12">
-  <div class="relative overflow-hidden max-w-4xl mx-auto rounded-3xl bg-brand text-white text-center px-6 py-10 md:py-12 shadow-lg">
+<section class="bg-cream px-4 py-16">
 
-    <!-- Colorful circles (decoration only) -->
-    <div class="absolute -top-6 -left-6 h-24 w-24 md:h-32 md:w-32 rounded-full bg-gold/90" aria-hidden="true"></div>
-    <div class="absolute -bottom-8 -right-6 h-28 w-28 md:h-40 md:w-40 rounded-full bg-sky-400/80" aria-hidden="true"></div>
-    <div class="absolute top-6 right-8 h-8 w-8 md:h-12 md:w-12 rounded-full bg-pink-400/90" aria-hidden="true"></div>
-    <div class="absolute bottom-6 left-10 h-6 w-6 md:h-10 md:w-10 rounded-full bg-orange-400/90" aria-hidden="true"></div>
+  <div class="relative overflow-hidden max-w-5xl mx-auto rounded-3xl bg-brand text-white text-center px-6 py-14 md:py-16 shadow-xl">
 
-    <div class="relative">
-      <h2 class="reveal text-2xl md:text-3xl font-bold">Ready to start selling?</h2>
-      <p class="reveal delay-1 mt-2 text-white/85 max-w-md mx-auto">
-        Open your shop on Maduka Hub and reach more customers in Kericho.
+    <!-- Decorative brand shapes -->
+    <div class="absolute -top-8 -left-8 h-28 w-28 md:h-36 md:w-36 rounded-full bg-gold/80" aria-hidden="true"></div>
+
+    <div class="absolute -bottom-10 -right-8 h-32 w-32 md:h-44 md:w-44 rounded-full bg-white/15" aria-hidden="true"></div>
+
+    <div class="absolute top-8 right-12 h-8 w-8 md:h-12 md:w-12 rounded-full bg-gold/70" aria-hidden="true"></div>
+
+    <div class="absolute bottom-8 left-12 h-6 w-6 md:h-10 md:w-10 rounded-full bg-white/20" aria-hidden="true"></div>
+
+    <!-- CTA content -->
+    <div class="relative max-w-2xl mx-auto">
+
+      <span class="reveal text-gold text-sm font-bold tracking-widest uppercase">
+        Your marketplace starts here
+      </span>
+
+      <h2 class="reveal delay-1 mt-4 text-3xl md:text-4xl font-bold">
+        Ready to grow your business?
+      </h2>
+
+      <p class="reveal delay-2 mt-4 text-white/85 max-w-lg mx-auto leading-relaxed">
+        Open your shop on Maduka Hub, showcase your products and reach more customers in Kericho.
       </p>
-      <a href="{% url 'signup' %}"
-         class="reveal delay-2 inline-block mt-6 bg-gold text-charcoal font-semibold px-8 py-3 rounded-lg hover:opacity-90">
+
+      <a
+        href="{% url 'open_shop' %}"
+        class="reveal delay-3 inline-flex justify-center items-center mt-8 bg-gold text-charcoal font-bold px-9 py-3.5 rounded-xl shadow-lg hover:brightness-105 hover:-translate-y-1 transition duration-300"
+      >
         Open your shop
       </a>
+
     </div>
 
   </div>
