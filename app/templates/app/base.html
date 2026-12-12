@@ -106,7 +106,6 @@
 
     </div>
 
-
     <!-- Desktop navigation -->
     <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-base xl:text-lg font-semibold">
 
@@ -152,7 +151,6 @@
 
     </nav>
 
-
     <!-- Header actions -->
     <div class="flex items-center gap-3 sm:gap-5">
 
@@ -178,7 +176,6 @@
 
       </a>
 
-
       <!-- Account dropdown -->
       <div class="relative">
 
@@ -197,7 +194,6 @@
           </svg>
 
         </button>
-
 
         <div id="public-account-dropdown"
              class="hidden absolute right-0 top-full mt-3 w-64 bg-white text-charcoal rounded-xl shadow-xl border border-gray-100 overflow-hidden z-[60]">
@@ -287,7 +283,6 @@
 
   </div>
 
-
   <!-- Mobile navigation -->
   <div id="public-mobile-menu"
        class="hidden lg:hidden border-t border-white/20 px-4 pb-5 pt-2">
@@ -334,12 +329,10 @@
 
 {% endblock %}
 
-
 <!-- PAGE CONTENT -->
 <main class="flex-grow">
   {% block content %}{% endblock %}
 </main>
-
 
 {% block site_footer %}
 
@@ -372,7 +365,6 @@
 
     </div>
 
-
     <!-- Quick links -->
     <div>
 
@@ -383,19 +375,14 @@
       <ul class="space-y-2 text-sm">
 
         <li><a href="{% url 'home' %}" class="hover:text-gold">Home</a></li>
-
         <li><a href="{% url 'how_it_works' %}" class="hover:text-gold">How it works</a></li>
-
         <li><a href="{% url 'shop_list' %}" class="hover:text-gold">Browse shops</a></li>
-
         <li><a href="{% url 'cart_detail' %}" class="hover:text-gold">My cart</a></li>
-
         <li><a href="{% url 'open_shop' %}" class="hover:text-gold">Create a shop</a></li>
 
       </ul>
 
     </div>
-
 
     <!-- Contact information -->
     <div>
@@ -422,7 +409,6 @@
           </a>
         </li>
 
-
         <li>
           <a href="mailto:contact@gmail.com"
              class="flex items-center gap-3 hover:text-gold">
@@ -438,7 +424,6 @@
 
           </a>
         </li>
-
 
         <li class="flex items-center gap-3">
 
@@ -461,7 +446,6 @@
 
   </div>
 
-
   <!-- Copyright -->
   <div class="border-t border-white/20 text-center text-sm py-4">
     &copy; {% now "Y" %} Maduka Hub. All rights reserved.
@@ -471,92 +455,7 @@
 
 {% endblock %}
 
-
-
-<!-- Public navbar interactions -->
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    // PUBLIC MOBILE NAVIGATION
-    const menuBtn = document.getElementById('public-menu-btn');
-    const mobileMenu = document.getElementById('public-mobile-menu');
-
-    if (menuBtn && mobileMenu) {
-
-        menuBtn.addEventListener('click', function (event) {
-            event.stopPropagation();
-
-            const isOpen =
-                menuBtn.getAttribute('aria-expanded') === 'true';
-
-            mobileMenu.classList.toggle('hidden', isOpen);
-
-            menuBtn.setAttribute(
-                'aria-expanded',
-                String(!isOpen)
-            );
-        });
-
-        // Close after selecting a navigation link
-        mobileMenu.querySelectorAll('a').forEach(function (link) {
-            link.addEventListener('click', function () {
-                mobileMenu.classList.add('hidden');
-                menuBtn.setAttribute('aria-expanded', 'false');
-            });
-        });
-
-    }
-
-
-    // PUBLIC ACCOUNT DROPDOWN
-    const accountBtn = document.getElementById('public-account-btn');
-    const accountDropdown = document.getElementById('public-account-dropdown');
-
-    if (accountBtn && accountDropdown) {
-
-        accountBtn.addEventListener('click', function (event) {
-            event.stopPropagation();
-
-            const isOpen =
-                accountBtn.getAttribute('aria-expanded') === 'true';
-
-            accountDropdown.classList.toggle('hidden', isOpen);
-
-            accountBtn.setAttribute(
-                'aria-expanded',
-                String(!isOpen)
-            );
-        });
-
-        // Close when clicking outside
-        document.addEventListener('click', function (event) {
-
-            if (
-                !accountDropdown.contains(event.target) &&
-                !accountBtn.contains(event.target)
-            ) {
-                accountDropdown.classList.add('hidden');
-                accountBtn.setAttribute('aria-expanded', 'false');
-            }
-
-        });
-
-        // Close with Escape
-        document.addEventListener('keydown', function (event) {
-
-            if (event.key === 'Escape') {
-                accountDropdown.classList.add('hidden');
-                accountBtn.setAttribute('aria-expanded', 'false');
-            }
-
-        });
-
-    }
-
-});
-</script>
-
-
+<!-- All navigation JavaScript is handled by main.js -->
 <script src="{% static 'js/main.js' %}" defer></script>
 
 </body>
