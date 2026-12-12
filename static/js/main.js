@@ -5,11 +5,11 @@
 
 function initializeMadukaHub() {
 
-    // 1. Tell the page JavaScript is running
+    // 1. JavaScript enabled
     document.documentElement.classList.add('js');
 
 
-    // 2. Fade-up animation on scroll
+    // 2. Reveal animations
     const revealItems = document.querySelectorAll('.reveal');
 
     if ('IntersectionObserver' in window) {
@@ -30,38 +30,214 @@ function initializeMadukaHub() {
         revealItems.forEach((el) => observer.observe(el));
 
     } else {
+        revealItems.forEach((el) => el.classList.add('is-visible'));
+    }
 
-        revealItems.forEach((el) => {
-            el.classList.add('is-visible');
+
+    // 3. PUBLIC MOBILE NAVIGATION
+    const publicMenuBtn = document.getElementById('public-menu-btn');
+    const publicMobileMenu = document.getElementById('public-mobile-menu');
+
+    if (publicMenuBtn && publicMobileMenu) {
+
+        publicMenuBtn.addEventListener('click', function (event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const isOpen =
+                publicMenuBtn.getAttribute('aria-expanded') === 'true';
+
+            publicMobileMenu.classList.toggle('hidden', isOpen);
+
+            publicMenuBtn.setAttribute(
+                'aria-expanded',
+                String(!isOpen)
+            );
+
+        });
+
+        publicMobileMenu.querySelectorAll('a').forEach((link) => {
+
+            link.addEventListener('click', () => {
+                publicMobileMenu.classList.add('hidden');
+                publicMenuBtn.setAttribute('aria-expanded', 'false');
+            });
+
         });
 
     }
 
 
-    // 3. Mobile menu
-    const menuBtn = document.getElementById('menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
+    // 4. DASHBOARD MOBILE SIDEBAR
+    const dashboardMenuBtn = document.getElementById('menu-btn');
+    const dashboardMobileMenu = document.getElementById('mobile-menu');
 
-    if (menuBtn && mobileMenu) {
+    if (dashboardMenuBtn && dashboardMobileMenu) {
 
-        menuBtn.addEventListener('click', () => {
+        dashboardMenuBtn.addEventListener('click', function (event) {
 
-            const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+            event.preventDefault();
+            event.stopPropagation();
 
-            if (isOpen) {
-                mobileMenu.classList.add('hidden');
-                menuBtn.setAttribute('aria-expanded', 'false');
+            const isOpen =
+                dashboardMenuBtn.getAttribute('aria-expanded') === 'true';
+
+            dashboardMobileMenu.classList.toggle('hidden', isOpen);
+
+            dashboardMenuBtn.setAttribute(
+                'aria-expanded',
+                String(!isOpen)
+            );
+
+        });
+
+        // Close sidebar after selecting a link on mobile
+        dashboardMobileMenu.querySelectorAll('a').forEach((link) => {
+
+            link.addEventListener('click', () => {
+
+                if (window.innerWidth < 768) {
+                    dashboardMobileMenu.classList.add('hidden');
+                    dashboardMenuBtn.setAttribute('aria-expanded', 'false');
+                }
+
+            });
+
+        });
+
+        // Ensure correct sidebar visibility when resizing
+        function updateDashboardMenu() {
+
+            if (window.innerWidth >= 768) {
+                dashboardMobileMenu.classList.remove('hidden');
+                dashboardMenuBtn.setAttribute('aria-expanded', 'false');
             } else {
-                mobileMenu.classList.remove('hidden');
-                menuBtn.setAttribute('aria-expanded', 'true');
+                dashboardMobileMenu.classList.add('hidden');
+                dashboardMenuBtn.setAttribute('aria-expanded', 'false');
+            }
+
+        }
+
+        updateDashboardMenu();
+
+        window.addEventListener('resize', updateDashboardMenu);
+
+    }
+
+
+    // 5. PUBLIC ACCOUNT DROPDOWN
+    const publicAccountBtn = document.getElementById('public-account-btn');
+    const publicAccountDropdown = document.getElementById('public-account-dropdown');
+
+    if (publicAccountBtn && publicAccountDropdown) {
+
+        publicAccountBtn.addEventListener('click', function (event) {
+
+            event.stopPropagation();
+
+            const isOpen =
+                publicAccountBtn.getAttribute('aria-expanded') === 'true';
+
+            publicAccountDropdown.classList.toggle('hidden', isOpen);
+
+            publicAccountBtn.setAttribute(
+                'aria-expanded',
+                String(!isOpen)
+            );
+
+        });
+
+    }
+
+
+    // 6. DASHBOARD ACCOUNT DROPDOWN
+    const dashboardAccountBtn = document.getElementById('account-menu-btn');
+    const dashboardAccountDropdown = document.getElementById('account-dropdown');
+
+    if (dashboardAccountBtn && dashboardAccountDropdown) {
+
+        dashboardAccountBtn.addEventListener('click', function (event) {
+
+            event.stopPropagation();
+
+            const isOpen =
+                dashboardAccountBtn.getAttribute('aria-expanded') === 'true';
+
+            dashboardAccountDropdown.classList.toggle('hidden', isOpen);
+
+            dashboardAccountBtn.setAttribute(
+                'aria-expanded',
+                String(!isOpen)
+            );
+
+        });
+
+    }
+
+
+    // 7. CLOSE ACCOUNT DROPDOWNS
+    document.addEventListener('click', function (event) {
+
+        const dropdowns = [
+            {
+                button: publicAccountBtn,
+                dropdown: publicAccountDropdown
+            },
+            {
+                button: dashboardAccountBtn,
+                dropdown: dashboardAccountDropdown
+            }
+        ];
+
+        dropdowns.forEach(({ button, dropdown }) => {
+
+            if (!button || !dropdown) return;
+
+            if (
+                !button.contains(event.target) &&
+                !dropdown.contains(event.target)
+            ) {
+                dropdown.classList.add('hidden');
+                button.setAttribute('aria-expanded', 'false');
             }
 
         });
 
-    }
+    });
 
 
-    // 4. Navbar shadow after scrolling
+    // 8. CLOSE MENUS WITH ESCAPE
+    document.addEventListener('keydown', function (event) {
+
+        if (event.key !== 'Escape') return;
+
+        [
+            [publicAccountBtn, publicAccountDropdown],
+            [dashboardAccountBtn, dashboardAccountDropdown]
+        ].forEach(([button, dropdown]) => {
+
+            if (!button || !dropdown) return;
+
+            dropdown.classList.add('hidden');
+            button.setAttribute('aria-expanded', 'false');
+
+        });
+
+        if (publicMobileMenu && publicMenuBtn) {
+            publicMobileMenu.classList.add('hidden');
+            publicMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        if (dashboardMobileMenu && dashboardMenuBtn) {
+            dashboardMobileMenu.classList.add('hidden');
+            dashboardMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+    });
+
+
+    // 9. NAVBAR SHADOW
     const header = document.getElementById('site-header');
 
     if (header) {
@@ -77,7 +253,7 @@ function initializeMadukaHub() {
     }
 
 
-    // 5. Show / hide password buttons
+    // 10. SHOW / HIDE PASSWORD
     document.querySelectorAll('[data-toggle-password]').forEach((button) => {
 
         button.addEventListener('click', () => {
@@ -91,7 +267,6 @@ function initializeMadukaHub() {
             const show = input.type === 'password';
 
             input.type = show ? 'text' : 'password';
-
             button.textContent = show ? 'Hide' : 'Show';
 
             button.setAttribute(
@@ -104,7 +279,7 @@ function initializeMadukaHub() {
     });
 
 
-    // 6. Product category filtering
+    // 11. PRODUCT CATEGORY FILTERING
     document.addEventListener('click', (event) => {
 
         const button = event.target.closest('[data-category-filter]');
@@ -125,8 +300,6 @@ function initializeMadukaHub() {
 
         let visibleProducts = 0;
 
-
-        // Update category button styles
         filterContainer.querySelectorAll('[data-category-filter]').forEach((btn) => {
 
             btn.classList.remove('bg-brand', 'text-white');
@@ -142,8 +315,6 @@ function initializeMadukaHub() {
 
         });
 
-
-        // Highlight selected button
         button.classList.remove(
             'bg-white',
             'text-charcoal',
@@ -155,26 +326,18 @@ function initializeMadukaHub() {
 
         button.setAttribute('aria-pressed', 'true');
 
-
-        // Filter product cards
         productCards.forEach((card) => {
-
-            const productCategory = card.dataset.category;
 
             const matches =
                 selectedCategory === 'all' ||
-                productCategory === selectedCategory;
+                card.dataset.category === selectedCategory;
 
             card.classList.toggle('hidden', !matches);
 
-            if (matches) {
-                visibleProducts++;
-            }
+            if (matches) visibleProducts++;
 
         });
 
-
-        // Show empty message if no products match
         if (noProductsMessage) {
 
             noProductsMessage.classList.toggle(
@@ -190,7 +353,7 @@ function initializeMadukaHub() {
 
 
 // =========================================
-// 7. INITIALIZE AFTER HTML IS AVAILABLE
+// INITIALIZATION
 // =========================================
 
 if (document.readyState === 'loading') {

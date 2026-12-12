@@ -472,70 +472,90 @@
 {% endblock %}
 
 
+
 <!-- Public navbar interactions -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-  // Public mobile navigation
-  const menuBtn = document.getElementById('public-menu-btn');
-  const mobileMenu = document.getElementById('public-mobile-menu');
+    // PUBLIC MOBILE NAVIGATION
+    const menuBtn = document.getElementById('public-menu-btn');
+    const mobileMenu = document.getElementById('public-mobile-menu');
 
-  if (menuBtn && mobileMenu) {
-    menuBtn.addEventListener('click', function () {
+    if (menuBtn && mobileMenu) {
 
-      const isHidden = mobileMenu.classList.toggle('hidden');
+        menuBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
 
-      menuBtn.setAttribute('aria-expanded', String(!isHidden));
+            const isOpen =
+                menuBtn.getAttribute('aria-expanded') === 'true';
 
-    });
-  }
+            mobileMenu.classList.toggle('hidden', isOpen);
 
+            menuBtn.setAttribute(
+                'aria-expanded',
+                String(!isOpen)
+            );
+        });
 
-  // Public account dropdown
-  const accountBtn = document.getElementById('public-account-btn');
-  const accountDropdown = document.getElementById('public-account-dropdown');
+        // Close after selecting a navigation link
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                mobileMenu.classList.add('hidden');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            });
+        });
 
-  if (accountBtn && accountDropdown) {
-
-    accountBtn.addEventListener('click', function (event) {
-
-      event.stopPropagation();
-
-      const isHidden = accountDropdown.classList.toggle('hidden');
-
-      accountBtn.setAttribute('aria-expanded', String(!isHidden));
-
-    });
-
-
-    document.addEventListener('click', function (event) {
-
-      if (!accountDropdown.contains(event.target) &&
-          !accountBtn.contains(event.target)) {
-
-        accountDropdown.classList.add('hidden');
-        accountBtn.setAttribute('aria-expanded', 'false');
-
-      }
-
-    });
+    }
 
 
-    document.addEventListener('keydown', function (event) {
+    // PUBLIC ACCOUNT DROPDOWN
+    const accountBtn = document.getElementById('public-account-btn');
+    const accountDropdown = document.getElementById('public-account-dropdown');
 
-      if (event.key === 'Escape') {
+    if (accountBtn && accountDropdown) {
 
-        accountDropdown.classList.add('hidden');
-        accountBtn.setAttribute('aria-expanded', 'false');
+        accountBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
 
-      }
+            const isOpen =
+                accountBtn.getAttribute('aria-expanded') === 'true';
 
-    });
+            accountDropdown.classList.toggle('hidden', isOpen);
 
-  }
+            accountBtn.setAttribute(
+                'aria-expanded',
+                String(!isOpen)
+            );
+        });
+
+        // Close when clicking outside
+        document.addEventListener('click', function (event) {
+
+            if (
+                !accountDropdown.contains(event.target) &&
+                !accountBtn.contains(event.target)
+            ) {
+                accountDropdown.classList.add('hidden');
+                accountBtn.setAttribute('aria-expanded', 'false');
+            }
+
+        });
+
+        // Close with Escape
+        document.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Escape') {
+                accountDropdown.classList.add('hidden');
+                accountBtn.setAttribute('aria-expanded', 'false');
+            }
+
+        });
+
+    }
 
 });
 </script>
+
 
 <script src="{% static 'js/main.js' %}" defer></script>
 

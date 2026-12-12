@@ -16,6 +16,14 @@
 
       <button id="menu-btn"
               type="button"
+              onclick="
+                const menu = document.getElementById('mobile-menu');
+                if (menu) {
+                  const opening = menu.classList.contains('hidden');
+                  menu.classList.toggle('hidden');
+                  this.setAttribute('aria-expanded', String(opening));
+                }
+              "
               class="md:hidden p-2 rounded-lg hover:bg-white/10 transition"
               aria-label="Toggle dashboard menu"
               aria-expanded="false"
@@ -44,7 +52,6 @@
 
     </div>
 
-
     <!-- Header actions -->
     <div class="flex items-center gap-3 sm:gap-5">
 
@@ -70,12 +77,19 @@
 
       </a>
 
-
       <!-- Account dropdown -->
       <div class="relative">
 
         <button id="account-menu-btn"
                 type="button"
+                onclick="
+                  const dropdown = document.getElementById('account-dropdown');
+                  if (dropdown) {
+                    const opening = dropdown.classList.contains('hidden');
+                    dropdown.classList.toggle('hidden');
+                    this.setAttribute('aria-expanded', String(opening));
+                  }
+                "
                 class="flex items-center justify-center h-10 w-10 rounded-full border border-white/40 hover:bg-white/10 transition"
                 aria-label="Account menu"
                 aria-expanded="false"
@@ -89,7 +103,6 @@
           </svg>
 
         </button>
-
 
         <div id="account-dropdown"
              class="hidden absolute right-0 top-full mt-3 w-64 bg-white text-charcoal rounded-xl shadow-xl border border-gray-100 overflow-hidden">
@@ -105,7 +118,6 @@
             </p>
 
           </div>
-
 
           <div class="p-2">
 
@@ -131,7 +143,6 @@
 
           </div>
 
-
           <div class="border-t border-gray-100 p-2">
 
             <form method="post" action="{% url 'logout' %}">
@@ -155,48 +166,6 @@
   </div>
 
 </header>
-
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-  // Dashboard mobile sidebar
-  const menuBtn = document.getElementById('menu-btn');
-  const mobileMenu = document.getElementById('mobile-menu');
-
-  if (menuBtn && mobileMenu) {
-    menuBtn.addEventListener('click', function () {
-      const isHidden = mobileMenu.classList.toggle('hidden');
-      menuBtn.setAttribute('aria-expanded', String(!isHidden));
-    });
-  }
-
-  // Account dropdown
-  const accountBtn = document.getElementById('account-menu-btn');
-  const accountDropdown = document.getElementById('account-dropdown');
-
-  if (accountBtn && accountDropdown) {
-
-    accountBtn.addEventListener('click', function (event) {
-      event.stopPropagation();
-
-      const isHidden = accountDropdown.classList.toggle('hidden');
-      accountBtn.setAttribute('aria-expanded', String(!isHidden));
-    });
-
-    document.addEventListener('click', function (event) {
-      if (!accountDropdown.contains(event.target) &&
-          !accountBtn.contains(event.target)) {
-
-        accountDropdown.classList.add('hidden');
-        accountBtn.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-  }
-
-});
-</script>
 
 {% endblock %}
 
@@ -323,7 +292,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   </aside>
 
-
   <!-- Dashboard main content -->
   <main class="flex-1 min-w-0">
 
@@ -379,7 +347,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     </div>
 
-
     <div>
 
       <h3 class="text-white font-semibold mb-4">
@@ -397,7 +364,6 @@ document.addEventListener('DOMContentLoaded', function () {
       </ul>
 
     </div>
-
 
     <div>
 
