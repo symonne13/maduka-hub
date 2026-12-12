@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
@@ -5,6 +6,7 @@ from django.shortcuts import get_object_or_404, render
 from .models import Category, Shop
 
 
+@login_required
 def shop_list(request):
     shops = Shop.objects.filter(is_approved=True).select_related('category')
     categories = Category.objects.all()
@@ -27,10 +29,11 @@ def shop_list(request):
     })
 
 
+@login_required
 def shop_detail(request, slug):
     shop = get_object_or_404(Shop.objects.select_related('category'), slug=slug)
 
-    is_owner = request.user.is_authenticated and shop.owner_id == request.user.id
+    is_owner = shop.owner_id == request.user.id
     if not shop.is_approved and not is_owner:
         raise Http404
 

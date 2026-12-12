@@ -50,64 +50,76 @@
 </head>
 
 <body class="{% block body_class %}bg-cream{% endblock %} text-charcoal font-sans min-h-screen flex flex-col">
+{% block site_header %}
+<!-- MAIN NAVBAR (public site and shopping pages) -->
+<header id="site-header" class="sticky top-0 z-50 bg-brand text-white shadow-md transition-shadow duration-300">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
 
-  {% block site_header %}
-  <!-- STICKY NAVBAR (public site) -->
-  <header id="site-header" class="sticky top-0 z-50 bg-brand text-white transition-shadow duration-300">
-    <nav class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+    <a href="{% url 'home' %}" class="flex items-center gap-3">
+      <img src="{% static 'images/logo.svg' %}" alt="Maduka Hub logo" class="h-12 w-12">
+      <span class="text-2xl font-bold tracking-tight">Maduka Hub</span>
+    </a>
 
-      <a href="{% url 'home' %}" class="flex items-center gap-2">
-        <img src="{% static 'images/logo.svg' %}" alt="Maduka Hub logo" class="h-9 w-9">
-        <span class="text-xl font-bold">Maduka Hub</span>
-      </a>
-
-      <!-- Desktop links -->
-      <div class="hidden md:flex items-center gap-6">
-        <a href="{% url 'home' %}" class="hover:text-gold">Home</a>
-        <a href="{% url 'shop_list' %}" class="hover:text-gold">Shops</a>
-        <a href="{% url 'home' %}#how-it-works" class="hover:text-gold">How it works</a>
-
-        {% if user.is_authenticated %}
-          <a href="{% url 'dashboard' %}" class="bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg hover:opacity-90">Dashboard</a>
-          <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="hover:text-gold">Logout</button>
-          </form>
-        {% else %}
-          <a href="{% url 'login' %}" class="hover:text-gold">Login</a>
-          <a href="{% url 'signup' %}" class="bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg hover:opacity-90">Sign up</a>
-        {% endif %}
-      </div>
-
-      <!-- Hamburger button (phones only) -->
-      <button id="menu-btn" type="button" class="md:hidden p-2 rounded hover:bg-white/10"
-              aria-label="Open menu" aria-expanded="false">
-        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-    </nav>
-
-    <!-- Mobile menu -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-white/20 px-4 pb-4 pt-2 flex-col gap-1">
-      <a href="{% url 'home' %}" class="block py-2">Home</a>
-      <a href="{% url 'shop_list' %}" class="block py-2">Shops</a>
-      <a href="{% url 'home' %}#how-it-works" class="block py-2">How it works</a>
+    <!-- Desktop links -->
+    <div class="hidden lg:flex items-center gap-5 xl:gap-8 text-base xl:text-lg font-semibold">
+      {% with n=request.resolver_match.url_name %}
+      <a href="{% url 'home' %}"
+         class="py-2 border-b-2 {% if n == 'home' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">Home</a>
+      <a href="{% url 'shop_list' %}"
+         class="py-2 border-b-2 {% if n == 'shop_list' or n == 'shop_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">Shops</a>
+      <a href="{% url 'home' %}#how-it-works"
+         class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">How it works</a>
 
       {% if user.is_authenticated %}
-        <a href="{% url 'dashboard' %}" class="block mt-2 bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg text-center">Dashboard</a>
+        <a href="{% url 'cart_detail' %}"
+           class="py-2 border-b-2 {% if n == 'cart_detail' or n == 'checkout' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+        <a href="{% url 'my_orders' %}"
+           class="py-2 border-b-2 {% if n == 'my_orders' or n == 'my_order_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">My orders</a>
+      {% endif %}
+      {% endwith %}
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="bg-gold text-charcoal font-bold px-6 py-2.5 rounded-lg hover:opacity-90">Dashboard</a>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
-          <button type="submit" class="block w-full text-left py-2">Logout</button>
+          <button type="submit" class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">Logout</button>
         </form>
       {% else %}
-        <a href="{% url 'login' %}" class="block py-2">Login</a>
-        <a href="{% url 'signup' %}" class="block mt-2 bg-gold text-charcoal font-semibold px-4 py-2 rounded-lg text-center">Sign up</a>
+        <a href="{% url 'login' %}" class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">Login</a>
+        <a href="{% url 'signup' %}" class="bg-gold text-charcoal font-bold px-6 py-2.5 rounded-lg hover:opacity-90">Sign up</a>
       {% endif %}
     </div>
-  </header>
-  {% endblock %}
 
+    <!-- Hamburger button (phones and tablets) -->
+    <button id="menu-btn" type="button" class="lg:hidden p-2 rounded-lg hover:bg-white/10"
+            aria-label="Open menu" aria-expanded="false">
+      <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-white/20 px-4 pb-5 pt-2 flex-col text-lg font-semibold">
+    <a href="{% url 'home' %}" class="block py-3 border-b border-white/10">Home</a>
+    <a href="{% url 'shop_list' %}" class="block py-3 border-b border-white/10">Shops</a>
+    <a href="{% url 'home' %}#how-it-works" class="block py-3 border-b border-white/10">How it works</a>
+
+    {% if user.is_authenticated %}
+      <a href="{% url 'cart_detail' %}" class="block py-3 border-b border-white/10">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+      <a href="{% url 'my_orders' %}" class="block py-3 border-b border-white/10">My orders</a>
+      <a href="{% url 'dashboard' %}" class="block mt-4 bg-gold text-charcoal font-bold px-4 py-3 rounded-lg text-center">Dashboard</a>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="block w-full text-left py-3">Logout</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}" class="block py-3 border-b border-white/10">Login</a>
+      <a href="{% url 'signup' %}" class="block mt-4 bg-gold text-charcoal font-bold px-4 py-3 rounded-lg text-center">Sign up</a>
+    {% endif %}
+  </div>
+</header>
+{% endblock %}
   <!-- PAGE CONTENT -->
   <main class="flex-grow">
     {% block content %}{% endblock %}
