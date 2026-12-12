@@ -1,7 +1,8 @@
 
-/* =========================================
-   MADUKA HUB - MAIN JAVASCRIPT
-========================================= */
+// =========================================
+// MADUKA HUB - MAIN JAVASCRIPT
+// =========================================
+
 
 // 1. Tell the page JavaScript is running
 document.documentElement.classList.add('js');
@@ -56,7 +57,6 @@ if (header) {
 
 // 5. Show / hide password buttons
 document.querySelectorAll('[data-toggle-password]').forEach((button) => {
-
     button.addEventListener('click', () => {
         const input = document.getElementById(
             button.dataset.togglePassword
@@ -67,7 +67,6 @@ document.querySelectorAll('[data-toggle-password]').forEach((button) => {
         const show = input.type === 'password';
 
         input.type = show ? 'text' : 'password';
-
         button.textContent = show ? 'Hide' : 'Show';
 
         button.setAttribute(
@@ -75,7 +74,6 @@ document.querySelectorAll('[data-toggle-password]').forEach((button) => {
             show ? 'Hide password' : 'Show password'
         );
     });
-
 });
 
 
@@ -86,9 +84,7 @@ document.addEventListener('click', (event) => {
 
     if (!button) return;
 
-    const filterContainer = button.closest(
-        '#product-category-filters'
-    );
+    const filterContainer = button.closest('#product-category-filters');
 
     if (!filterContainer) return;
 
@@ -103,7 +99,7 @@ document.addEventListener('click', (event) => {
     let visibleProducts = 0;
 
 
-    // Update active category button
+    // Update category button styles
     filterContainer.querySelectorAll('[data-category-filter]').forEach((btn) => {
 
         btn.classList.remove('bg-brand', 'text-white');
@@ -116,7 +112,6 @@ document.addEventListener('click', (event) => {
         );
 
         btn.setAttribute('aria-pressed', 'false');
-
     });
 
 
@@ -133,7 +128,7 @@ document.addEventListener('click', (event) => {
     button.setAttribute('aria-pressed', 'true');
 
 
-    // Show products belonging to selected category
+    // Filter product cards
     productCards.forEach((card) => {
 
         const productCategory = card.dataset.category;
@@ -147,11 +142,10 @@ document.addEventListener('click', (event) => {
         if (matches) {
             visibleProducts++;
         }
-
     });
 
 
-    // Show empty category message
+    // Show empty message if no products match
     if (noProductsMessage) {
         noProductsMessage.classList.toggle(
             'hidden',
