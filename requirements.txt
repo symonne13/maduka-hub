@@ -3,5 +3,5 @@ Django>=6.1,<6.2
 Pillow
 dj-database-url
 psycopg[binary]
-django-storages[s3]
+django-storages[s3]==1.14.6
 python-dotenv

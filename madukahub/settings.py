@@ -70,7 +70,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
+    'storages',
     'app',
     'accounts',
     'shops',
@@ -208,13 +208,46 @@ else:
 AUTH_USER_MODEL = 'accounts.User'
 
 
+
 # --------------------------------------------------
-# MEDIA FILES
+# MEDIA FILES - AMAZON S3
 # --------------------------------------------------
 
-MEDIA_URL = '/media/'
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME')
+AWS_S3_REGION_NAME = os.environ.get(
+    'AWS_S3_REGION_NAME',
+    'eu-north-1',
+)
 
-MEDIA_ROOT = BASE_DIR / 'media'
+if AWS_STORAGE_BUCKET_NAME and AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY:
+
+    STORAGES = {
+        'default': {
+            'BACKEND': 'storages.backends.s3.S3Storage',
+        },
+        'staticfiles': {
+            'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+        },
+    }
+
+    AWS_DEFAULT_ACL = None
+    AWS_QUERYSTRING_AUTH = False
+    AWS_S3_FILE_OVERWRITE = False
+
+    AWS_S3_OBJECT_PARAMETERS = {
+        'CacheControl': 'max-age=86400',
+    }
+
+    MEDIA_URL = (
+        f'https://{AWS_STORAGE_BUCKET_NAME}.s3.'
+        f'{AWS_S3_REGION_NAME}.amazonaws.com/'
+    )
+
+else:
+    MEDIA_URL = '/media/'
+    MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # --------------------------------------------------
