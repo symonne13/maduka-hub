@@ -8,14 +8,15 @@
 
 <style>
   @keyframes product-marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    0%, 4% { transform: translateX(0); }
+    46%, 50% { transform: translateX(-50%); }
+    96%, 100% { transform: translateX(0); }
   }
 
   .product-marquee {
     display: flex;
     width: max-content;
-    animation: product-marquee 35s linear infinite;
+    animation: product-marquee 48s ease-in-out infinite;
   }
 
   .product-marquee:hover {
@@ -25,8 +26,8 @@
   .product-marquee-track {
     display: flex;
     flex-shrink: 0;
-    gap: 1rem;
-    padding-right: 1rem;
+    gap: 1.25rem;
+    padding-right: 1.25rem;
   }
 
   .product-card {
@@ -38,6 +39,22 @@
     box-shadow: 0 14px 30px rgba(32, 43, 60, .12);
   }
 
+  .showcase-card {
+    width: 245px;
+    flex-shrink: 0;
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(32, 43, 60, .07);
+  }
+
+  @media (max-width: 640px) {
+    .showcase-card {
+      width: 210px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .product-marquee {
       animation: none;
@@ -45,162 +62,170 @@
   }
 </style>
 
-<!-- 1. MARKETPLACE HERO -->
-<section class="relative overflow-hidden bg-brand text-white">
 
-  <div class="absolute inset-0 opacity-10">
-    <div class="absolute -top-20 -right-20 h-80 w-80 rounded-full border-[35px] border-white"></div>
-    <div class="absolute -bottom-32 -left-20 h-96 w-96 rounded-full border-[45px] border-gold"></div>
-  </div>
+<!-- 1. EXPLORE SHOPS / MOVING PRODUCT SHOWCASE -->
+<section class="bg-cream py-12 md:py-16 overflow-hidden">
 
-  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-8">
 
-    <div class="max-w-3xl">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
 
-      <span class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-sm font-semibold">
-        <span class="h-2 w-2 rounded-full bg-gold"></span>
-        Your local online marketplace
-      </span>
+      <div>
+        <p class="text-gold font-bold uppercase tracking-widest text-xs">
+          Discover something new
+        </p>
 
-      <h1 class="mt-6 text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
-        Discover great products.
-        <span class="text-gold">Shop local.</span>
-      </h1>
+        <h1 class="text-3xl md:text-4xl font-bold text-charcoal mt-2">
+          Explore Shops
+        </h1>
 
-      <p class="mt-5 text-lg md:text-xl text-white/85 max-w-2xl leading-relaxed">
-        Explore products from businesses around Kericho.
-        Find what you need, discover local shops and shop conveniently in one place.
-      </p>
-
-      <div class="mt-8 flex flex-wrap gap-4">
-
-        <a href="{% url 'shop_list' %}"
-           class="inline-flex items-center justify-center bg-gold text-charcoal font-bold px-7 py-3.5 rounded-xl hover:brightness-105 transition">
-          Explore local shops
-        </a>
-
-        <a href="{% url 'how_it_works' %}"
-           class="inline-flex items-center justify-center border border-white/60 text-white font-bold px-7 py-3.5 rounded-xl hover:bg-white hover:text-brand transition">
-          How it works
-        </a>
-
+        <p class="text-gray-600 mt-2">
+          Discover products from local businesses around Kericho.
+        </p>
       </div>
 
-      <div class="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/85">
-
-        <span class="flex items-center gap-2">
-          <span class="text-gold">✓</span>
-          Local businesses
-        </span>
-
-        <span class="flex items-center gap-2">
-          <span class="text-gold">✓</span>
-          Convenient shopping
-        </span>
-
-        <span class="flex items-center gap-2">
-          <span class="text-gold">✓</span>
-          Multiple shops, one place
-        </span>
-
-      </div>
+      <a href="{% url 'shop_list' %}"
+         class="inline-flex items-center gap-2 text-brand font-bold hover:text-gold transition">
+        Browse all shops
+        <span>→</span>
+      </a>
 
     </div>
 
   </div>
-</section>
 
 
-<!-- 2. MOVING PRODUCT ADVERTISEMENT STRIP -->
-{% if advertising_products %}
-<section class="bg-white py-7 overflow-hidden border-b border-gray-100">
-
-  <div class="max-w-7xl mx-auto px-4 mb-5 flex items-center justify-between">
-
-    <div>
-      <p class="text-xs uppercase tracking-widest font-bold text-gold">
-        Discover something new
-      </p>
-      <h2 class="text-xl md:text-2xl font-bold text-charcoal mt-1">
-        Products worth exploring
-      </h2>
-    </div>
-
-    <a href="{% url 'shop_list' %}"
-       class="text-brand font-bold text-sm hover:text-gold transition">
-      Explore shops →
-    </a>
-
-  </div>
+  {% if advertising_products %}
 
   <div class="overflow-hidden">
     <div class="product-marquee">
 
-      <!-- First set -->
+      <!-- First product set -->
       <div class="product-marquee-track">
 
         {% for product in advertising_products %}
-        <a href="{{ product.shop.get_absolute_url }}"
-           class="w-56 sm:w-64 shrink-0 group">
 
-          <div class="h-36 sm:h-40 rounded-xl overflow-hidden bg-cream">
+        <article class="showcase-card">
 
-            {% if product.image %}
-              <img src="{{ product.image.url }}"
-                   alt="{{ product.name }}"
-                   class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-            {% else %}
-              <div class="w-full h-full flex items-center justify-center text-brand">
-                <span class="text-4xl">No image</span>
-              </div>
-            {% endif %}
+          <a href="{{ product.shop.get_absolute_url }}" class="block">
+
+            <div class="h-40 sm:h-44 bg-white overflow-hidden">
+
+              {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}"
+                     class="w-full h-full object-cover hover:scale-105 transition duration-500">
+              {% else %}
+                <div class="w-full h-full flex items-center justify-center bg-white text-brand">
+                  <span class="text-sm font-semibold">Product image</span>
+                </div>
+              {% endif %}
+
+            </div>
+
+          </a>
+
+          <div class="p-4">
+
+            <h2 class="font-bold text-charcoal truncate">
+              {{ product.name }}
+            </h2>
+
+            <p class="text-xs text-gray-500 mt-1 truncate">
+              {{ product.shop.name }}
+            </p>
+
+            <p class="text-brand font-bold text-lg mt-2">
+              KSh {{ product.price|floatformat:2 }}
+            </p>
+
+            <div class="grid grid-cols-2 gap-2 mt-4">
+
+              <a href="{{ product.shop.get_absolute_url }}"
+                 class="flex items-center justify-center text-center bg-brand text-white text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:bg-blue-800 transition">
+                Visit Shop
+              </a>
+
+              {% if product.stock > 0 %}
+              <form method="POST" action="{% url 'cart_add' product.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                <button type="submit"
+                        class="w-full bg-gold text-charcoal text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:brightness-105 transition">
+                  Add to Cart
+                </button>
+              </form>
+              {% else %}
+              <button disabled
+                      class="w-full bg-gray-200 text-gray-500 text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg cursor-not-allowed">
+                Out of Stock
+              </button>
+              {% endif %}
+
+            </div>
 
           </div>
 
-          <p class="mt-2 font-bold text-charcoal truncate">
-            {{ product.name }}
-          </p>
+        </article>
 
-          <p class="text-brand font-bold text-sm">
-            KSh {{ product.price|floatformat:2 }}
-          </p>
-
-        </a>
         {% endfor %}
 
       </div>
 
-      <!-- Duplicate set for seamless movement -->
+
+      <!-- Duplicate set for continuous movement -->
       <div class="product-marquee-track" aria-hidden="true">
 
         {% for product in advertising_products %}
-        <a href="{{ product.shop.get_absolute_url }}"
-           tabindex="-1"
-           class="w-56 sm:w-64 shrink-0 group">
 
-          <div class="h-36 sm:h-40 rounded-xl overflow-hidden bg-cream">
+        <article class="showcase-card">
+
+          <div class="h-40 sm:h-44 bg-white overflow-hidden">
 
             {% if product.image %}
               <img src="{{ product.image.url }}"
                    alt=""
                    class="w-full h-full object-cover">
             {% else %}
-              <div class="w-full h-full flex items-center justify-center text-brand">
-                No image
+              <div class="w-full h-full flex items-center justify-center bg-white text-brand">
+                Product image
               </div>
             {% endif %}
 
           </div>
 
-          <p class="mt-2 font-bold text-charcoal truncate">
-            {{ product.name }}
-          </p>
+          <div class="p-4">
 
-          <p class="text-brand font-bold text-sm">
-            KSh {{ product.price|floatformat:2 }}
-          </p>
+            <h2 class="font-bold text-charcoal truncate">
+              {{ product.name }}
+            </h2>
 
-        </a>
+            <p class="text-xs text-gray-500 mt-1 truncate">
+              {{ product.shop.name }}
+            </p>
+
+            <p class="text-brand font-bold text-lg mt-2">
+              KSh {{ product.price|floatformat:2 }}
+            </p>
+
+            <div class="grid grid-cols-2 gap-2 mt-4">
+
+              <span class="text-center bg-brand text-white text-xs font-bold py-2.5 rounded-lg">
+                Visit Shop
+              </span>
+
+              <span class="text-center bg-gold text-charcoal text-xs font-bold py-2.5 rounded-lg">
+                Add to Cart
+              </span>
+
+            </div>
+
+          </div>
+
+        </article>
+
         {% endfor %}
 
       </div>
@@ -208,12 +233,30 @@
     </div>
   </div>
 
+  {% else %}
+
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="bg-white rounded-2xl p-10 text-center border border-gray-100">
+      <h2 class="text-xl font-bold text-charcoal">
+        Products are coming soon
+      </h2>
+      <p class="text-gray-500 mt-2">
+        Approved shops will have their products displayed here.
+      </p>
+      <a href="{% url 'shop_list' %}"
+         class="inline-block mt-5 bg-brand text-white font-bold px-7 py-3 rounded-xl">
+        Explore shops
+      </a>
+    </div>
+  </div>
+
+  {% endif %}
+
 </section>
-{% endif %}
 
 
-<!-- 3. FEATURED PRODUCTS -->
-<section class="py-14 md:py-20 bg-cream">
+<!-- 2. FEATURED PRODUCTS -->
+<section class="py-14 md:py-20 bg-white">
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6">
 
@@ -225,18 +268,17 @@
         </p>
 
         <h2 class="text-3xl md:text-4xl font-bold text-charcoal mt-2">
-          Explore products
+          Popular Products
         </h2>
 
         <p class="text-gray-600 mt-2">
-          Discover products from shops across Kericho.
+          Find something you love from our local shops.
         </p>
       </div>
 
       <a href="{% url 'shop_list' %}"
-         class="inline-flex items-center gap-2 font-bold text-brand hover:text-gold transition">
-        Browse shops
-        <span>→</span>
+         class="font-bold text-brand hover:text-gold transition">
+        Browse shops →
       </a>
 
     </div>
@@ -248,12 +290,11 @@
 
       {% for product in products %}
 
-      <article class="product-card bg-white rounded-2xl overflow-hidden border border-gray-100">
+      <article class="product-card bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
 
-        <a href="{{ product.shop.get_absolute_url }}"
-           class="block">
+        <a href="{{ product.shop.get_absolute_url }}" class="block">
 
-          <div class="relative aspect-square bg-gray-100 overflow-hidden">
+          <div class="relative aspect-square bg-cream overflow-hidden">
 
             {% if product.image %}
               <img src="{{ product.image.url }}"
@@ -262,58 +303,64 @@
                    class="w-full h-full object-cover hover:scale-105 transition duration-500">
             {% else %}
               <div class="w-full h-full flex items-center justify-center text-gray-400">
-                <span class="text-4xl">No image</span>
+                Product image
               </div>
             {% endif %}
 
             {% if product.stock > 0 %}
-              <span class="absolute top-3 left-3 bg-white/95 text-green-700 text-xs font-bold px-3 py-1.5 rounded-full">
+              <span class="absolute top-3 left-3 bg-white text-green-700 text-xs font-bold px-3 py-1.5 rounded-full">
                 In stock
               </span>
             {% else %}
-              <span class="absolute top-3 left-3 bg-white/95 text-red-600 text-xs font-bold px-3 py-1.5 rounded-full">
+              <span class="absolute top-3 left-3 bg-white text-red-600 text-xs font-bold px-3 py-1.5 rounded-full">
                 Out of stock
               </span>
             {% endif %}
 
           </div>
 
-          <div class="p-3 sm:p-4">
-
-            <h3 class="font-bold text-charcoal text-base sm:text-lg truncate">
-              {{ product.name }}
-            </h3>
-
-            <p class="text-brand font-bold text-lg mt-2">
-              KSh {{ product.price|floatformat:2 }}
-            </p>
-
-            <div class="border-t border-gray-100 mt-3 pt-3">
-
-              <p class="text-xs text-gray-500">
-                Available at
-              </p>
-
-              <p class="text-sm font-semibold text-charcoal truncate mt-1">
-                {{ product.shop.name }}
-              </p>
-
-              <p class="text-xs text-gray-500 truncate mt-1">
-                {{ product.shop.area }}
-              </p>
-
-            </div>
-
-          </div>
-
         </a>
 
-        <div class="px-3 sm:px-4 pb-4">
+        <div class="p-3 sm:p-4">
 
-          <a href="{{ product.shop.get_absolute_url }}"
-             class="block w-full text-center bg-brand text-white font-semibold text-sm py-2.5 rounded-lg hover:bg-blue-800 transition">
-            Visit shop
-          </a>
+          <h3 class="font-bold text-charcoal truncate">
+            {{ product.name }}
+          </h3>
+
+          <p class="text-brand font-bold text-lg mt-2">
+            KSh {{ product.price|floatformat:2 }}
+          </p>
+
+          <p class="text-xs text-gray-500 mt-2 truncate">
+            {{ product.shop.name }} · {{ product.shop.area }}
+          </p>
+
+          <div class="grid grid-cols-2 gap-2 mt-4">
+
+            <a href="{{ product.shop.get_absolute_url }}"
+               class="flex items-center justify-center text-center bg-brand text-white text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:bg-blue-800 transition">
+              Visit Shop
+            </a>
+
+            {% if product.stock > 0 %}
+            <form method="POST" action="{% url 'cart_add' product.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" value="1">
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+              <button type="submit"
+                      class="w-full bg-gold text-charcoal text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:brightness-105 transition">
+                Add to Cart
+              </button>
+            </form>
+            {% else %}
+            <button disabled
+                    class="bg-gray-200 text-gray-500 text-xs font-bold py-2.5 rounded-lg cursor-not-allowed">
+              Out of Stock
+            </button>
+            {% endif %}
+
+          </div>
 
         </div>
 
@@ -325,24 +372,13 @@
 
     {% else %}
 
-    <div class="bg-white border border-gray-100 rounded-2xl text-center px-6 py-16">
-
-      <div class="text-5xl mb-5">🛍️</div>
-
-      <h3 class="text-2xl font-bold text-charcoal">
+    <div class="text-center py-12 bg-cream rounded-2xl">
+      <h3 class="text-xl font-bold text-charcoal">
         Products are coming soon
       </h3>
-
-      <p class="text-gray-500 mt-3 max-w-md mx-auto">
-        We're getting local shops ready. Check back soon to discover
-        products from businesses around Kericho.
+      <p class="text-gray-500 mt-2">
+        Check back soon to discover products from businesses around Kericho.
       </p>
-
-      <a href="{% url 'shop_list' %}"
-         class="inline-block mt-6 bg-brand text-white font-bold px-7 py-3 rounded-xl hover:bg-blue-800 transition">
-        Explore shops
-      </a>
-
     </div>
 
     {% endif %}
@@ -351,8 +387,8 @@
 </section>
 
 
-<!-- 4. DISCOVER LOCAL SHOPS -->
-<section class="bg-white py-14 md:py-20">
+<!-- 3. DISCOVER LOCAL SHOPS -->
+<section class="bg-cream py-14 md:py-20">
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6">
 
@@ -363,7 +399,7 @@
       </p>
 
       <h2 class="text-3xl md:text-4xl font-bold text-charcoal mt-2">
-        Discover local shops
+        Discover Local Shops
       </h2>
 
       <p class="text-gray-600 mt-3">
@@ -380,7 +416,7 @@
       {% for shop in shops %}
 
       <a href="{{ shop.get_absolute_url }}"
-         class="group flex items-center gap-4 p-5 rounded-2xl border border-gray-100 hover:border-brand/30 hover:shadow-lg transition">
+         class="product-card group flex items-center gap-4 p-5 bg-white rounded-2xl border border-gray-100 hover:border-brand/30">
 
         <div class="h-20 w-20 shrink-0 rounded-xl bg-cream overflow-hidden flex items-center justify-center">
 
@@ -414,7 +450,7 @@
           </p>
 
           <span class="inline-block mt-2 text-brand text-sm font-bold">
-            Visit shop →
+            Visit Shop →
           </span>
 
         </div>
@@ -435,12 +471,10 @@
 
 
     <div class="text-center mt-10">
-
       <a href="{% url 'shop_list' %}"
          class="inline-flex items-center justify-center border-2 border-brand text-brand font-bold px-8 py-3 rounded-xl hover:bg-brand hover:text-white transition">
-        Browse all shops
+        Browse All Shops
       </a>
-
     </div>
 
   </div>
@@ -448,8 +482,8 @@
 </section>
 
 
-<!-- 5. SELLER INVITATION -->
-<section class="bg-cream px-4 py-14 md:py-20">
+<!-- 4. SELLER INVITATION -->
+<section class="bg-white px-4 py-14 md:py-20">
 
   <div class="relative overflow-hidden max-w-6xl mx-auto rounded-3xl bg-brand text-white px-6 py-14 md:px-12 md:py-16">
 
@@ -473,21 +507,14 @@
 
       <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
 
-        {% if user.is_authenticated %}
-          <a href="{% url 'open_shop' %}"
-             class="bg-gold text-charcoal font-bold px-8 py-3.5 rounded-xl hover:brightness-105 transition">
-            Create your shop
-          </a>
-        {% else %}
-          <a href="{% url 'signup' %}"
-             class="bg-gold text-charcoal font-bold px-8 py-3.5 rounded-xl hover:brightness-105 transition">
-            Create your shop
-          </a>
-        {% endif %}
+        <a href="{% if user.is_authenticated %}{% url 'open_shop' %}{% else %}{% url 'signup' %}{% endif %}"
+           class="bg-gold text-charcoal font-bold px-8 py-3.5 rounded-xl hover:brightness-105 transition">
+          Create Your Shop
+        </a>
 
         <a href="{% url 'how_it_works' %}"
            class="border border-white/70 text-white font-bold px-8 py-3.5 rounded-xl hover:bg-white hover:text-brand transition">
-          Learn how it works
+          Learn How It Works
         </a>
 
       </div>
