@@ -187,4 +187,6 @@
   </footer>
 
   
-  {% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/main.js' %}" defer></script>
+{% endblock %}
