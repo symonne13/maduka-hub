@@ -2,216 +2,500 @@
 {% extends 'app/base.html' %}
 {% load static %}
 
-{% block title %}Maduka Hub | Many shops, one place in Kericho{% endblock %}
+{% block title %}Maduka Hub | Discover Local Products in Kericho{% endblock %}
 
 {% block content %}
 
-<!-- 1. HERO -->
-<section
-  class="relative min-h-[90vh] flex items-center overflow-hidden text-white bg-brand bg-cover bg-center"
-  style="background-image: url('{% static 'images/hero.jpg' %}');"
->
+<style>
+  @keyframes product-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 
-  <!-- Brand-coloured overlay -->
-  <div class="absolute inset-0 bg-gradient-to-r from-charcoal/35 via-brand/20 to-brand/10"></div>
+  .product-marquee {
+    display: flex;
+    width: max-content;
+    animation: product-marquee 35s linear infinite;
+  }
 
-  <!-- Decorative brand shapes -->
-  <div class="absolute -top-12 -left-12 h-36 w-36 md:h-48 md:w-48 rounded-full bg-gold/80" aria-hidden="true"></div>
+  .product-marquee:hover {
+    animation-play-state: paused;
+  }
 
-  <div class="absolute top-20 -right-8 h-24 w-24 md:h-36 md:w-36 rounded-full bg-white/15" aria-hidden="true"></div>
+  .product-marquee-track {
+    display: flex;
+    flex-shrink: 0;
+    gap: 1rem;
+    padding-right: 1rem;
+  }
 
-  <div class="absolute bottom-8 left-8 h-12 w-12 md:h-16 md:w-16 rounded-full bg-gold/70" aria-hidden="true"></div>
+  .product-card {
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
 
-  <div class="absolute -bottom-12 right-12 h-28 w-28 md:h-40 md:w-40 rounded-full bg-white/10" aria-hidden="true"></div>
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(32, 43, 60, .12);
+  }
 
-  <div class="absolute top-1/2 left-1/4 h-5 w-5 md:h-8 md:w-8 rounded-full bg-gold/80" aria-hidden="true"></div>
+  @media (prefers-reduced-motion: reduce) {
+    .product-marquee {
+      animation: none;
+    }
+  }
+</style>
 
-  <!-- Hero content -->
-  <div class="relative w-full max-w-4xl mx-auto px-4 py-20 md:py-28 text-center">
+<!-- 1. MARKETPLACE HERO -->
+<section class="relative overflow-hidden bg-brand text-white">
 
-    <span class="reveal inline-block rounded-full bg-white/10 border border-white/30 px-5 py-2 text-sm font-semibold tracking-wide backdrop-blur-sm">
-      Kericho's online marketplace
-    </span>
-
-    <h1 class="reveal delay-1 mt-6 text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
-      Many shops,
-      <span class="text-gold">one place.</span>
-    </h1>
-
-    <p class="reveal delay-2 mt-5 text-lg md:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed">
-      Open your own shop, showcase your products and discover local businesses.
-      Buy and sell conveniently, all in one place.
-    </p>
-
-    <!-- Hero buttons -->
-    <div class="reveal delay-3 mt-9 flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
-
-      <!-- Existing shop owners -->
-      <a
-        href="{% url 'open_shop' %}"
-        class="inline-flex justify-center items-center bg-gold text-charcoal font-bold px-8 py-3.5 rounded-xl shadow-lg hover:brightness-105 hover:-translate-y-1 transition duration-300"
-      >
-        Open your shop
-      </a>
-
-      <!-- New sellers: sign up first -->
-      <a
-        href="{% url 'signup' %}"
-        class="inline-flex justify-center items-center bg-white text-brand font-bold px-8 py-3.5 rounded-xl shadow-lg hover:bg-cream hover:-translate-y-1 transition duration-300"
-      >
-        Create a shop
-      </a>
-
-      <!-- Customers -->
-      <a
-        href="{% url 'shop_list' %}"
-        class="inline-flex justify-center items-center border-2 border-white/80 text-white font-bold px-8 py-3.5 rounded-xl hover:bg-white hover:text-brand transition duration-300"
-      >
-        Browse shops
-      </a>
-
-    </div>
-
-    <!-- Marketplace highlights -->
-    <ul class="reveal delay-4 mt-10 flex flex-wrap justify-center gap-x-8 gap-y-4 text-sm text-white/90">
-
-      <li class="flex items-center gap-2">
-        <span class="h-2.5 w-2.5 rounded-full bg-gold"></span>
-        Free to open
-      </li>
-
-      <li class="flex items-center gap-2">
-        <span class="h-2.5 w-2.5 rounded-full bg-gold"></span>
-        Pay with M-Pesa
-      </li>
-
-      <li class="flex items-center gap-2">
-        <span class="h-2.5 w-2.5 rounded-full bg-gold"></span>
-        Made for Kericho
-      </li>
-
-    </ul>
-
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute -top-20 -right-20 h-80 w-80 rounded-full border-[35px] border-white"></div>
+    <div class="absolute -bottom-32 -left-20 h-96 w-96 rounded-full border-[45px] border-gold"></div>
   </div>
-</section>
 
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24">
 
-<!-- 2. HOW IT WORKS -->
-<section id="how-it-works" class="bg-white py-16 md:py-20">
+    <div class="max-w-3xl">
 
-  <div class="max-w-5xl mx-auto px-4">
-
-    <h2 class="reveal text-2xl md:text-3xl font-bold text-brand text-center">
-      How it works
-    </h2>
-
-    <p class="reveal delay-1 mt-3 text-center text-charcoal/70">
-      Start selling in three simple steps.
-    </p>
-
-    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-
-      <!-- Step 1 -->
-      <div class="reveal">
-        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-
-          <div class="mx-auto h-14 w-14 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">
-            1
-          </div>
-
-          <h3 class="mt-5 text-lg font-bold text-charcoal">
-            Open your shop
-          </h3>
-
-          <p class="mt-3 text-charcoal/70 leading-relaxed">
-            Sign up, name your shop and choose a category. It takes only a few minutes.
-          </p>
-
-        </div>
-      </div>
-
-      <!-- Step 2 -->
-      <div class="reveal delay-1">
-        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-
-          <div class="mx-auto h-14 w-14 rounded-full bg-gold text-charcoal text-2xl font-bold flex items-center justify-center">
-            2
-          </div>
-
-          <h3 class="mt-5 text-lg font-bold text-charcoal">
-            Add your items
-          </h3>
-
-          <p class="mt-3 text-charcoal/70 leading-relaxed">
-            List what you sell with a photo, a price and how many you have in stock.
-          </p>
-
-        </div>
-      </div>
-
-      <!-- Step 3 -->
-      <div class="reveal delay-2">
-        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-
-          <div class="mx-auto h-14 w-14 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">
-            3
-          </div>
-
-          <h3 class="mt-5 text-lg font-bold text-charcoal">
-            Sell and buy
-          </h3>
-
-          <p class="mt-3 text-charcoal/70 leading-relaxed">
-            Get orders from people nearby, or browse other shops and buy what you need.
-          </p>
-
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-
-<!-- 3. CALL TO ACTION -->
-<section class="bg-cream px-4 py-16">
-
-  <div class="relative overflow-hidden max-w-5xl mx-auto rounded-3xl bg-brand text-white text-center px-6 py-14 md:py-16 shadow-xl">
-
-    <!-- Decorative brand shapes -->
-    <div class="absolute -top-8 -left-8 h-28 w-28 md:h-36 md:w-36 rounded-full bg-gold/80" aria-hidden="true"></div>
-
-    <div class="absolute -bottom-10 -right-8 h-32 w-32 md:h-44 md:w-44 rounded-full bg-white/15" aria-hidden="true"></div>
-
-    <div class="absolute top-8 right-12 h-8 w-8 md:h-12 md:w-12 rounded-full bg-gold/70" aria-hidden="true"></div>
-
-    <div class="absolute bottom-8 left-12 h-6 w-6 md:h-10 md:w-10 rounded-full bg-white/20" aria-hidden="true"></div>
-
-    <!-- CTA content -->
-    <div class="relative max-w-2xl mx-auto">
-
-      <span class="reveal text-gold text-sm font-bold tracking-widest uppercase">
-        Your marketplace starts here
+      <span class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-sm font-semibold">
+        <span class="h-2 w-2 rounded-full bg-gold"></span>
+        Your local online marketplace
       </span>
 
-      <h2 class="reveal delay-1 mt-4 text-3xl md:text-4xl font-bold">
-        Ready to grow your business?
-      </h2>
+      <h1 class="mt-6 text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
+        Discover great products.
+        <span class="text-gold">Shop local.</span>
+      </h1>
 
-      <p class="reveal delay-2 mt-4 text-white/85 max-w-lg mx-auto leading-relaxed">
-        Open your shop on Maduka Hub, showcase your products and reach more customers in Kericho.
+      <p class="mt-5 text-lg md:text-xl text-white/85 max-w-2xl leading-relaxed">
+        Explore products from businesses around Kericho.
+        Find what you need, discover local shops and shop conveniently in one place.
       </p>
 
-      <a
-        href="{% url 'signup' %}"
-        class="reveal delay-3 inline-flex justify-center items-center mt-8 bg-gold text-charcoal font-bold px-9 py-3.5 rounded-xl shadow-lg hover:brightness-105 hover:-translate-y-1 transition duration-300"
-      >
-        Create a shop
+      <div class="mt-8 flex flex-wrap gap-4">
+
+        <a href="{% url 'shop_list' %}"
+           class="inline-flex items-center justify-center bg-gold text-charcoal font-bold px-7 py-3.5 rounded-xl hover:brightness-105 transition">
+          Explore local shops
+        </a>
+
+        <a href="{% url 'how_it_works' %}"
+           class="inline-flex items-center justify-center border border-white/60 text-white font-bold px-7 py-3.5 rounded-xl hover:bg-white hover:text-brand transition">
+          How it works
+        </a>
+
+      </div>
+
+      <div class="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/85">
+
+        <span class="flex items-center gap-2">
+          <span class="text-gold">✓</span>
+          Local businesses
+        </span>
+
+        <span class="flex items-center gap-2">
+          <span class="text-gold">✓</span>
+          Convenient shopping
+        </span>
+
+        <span class="flex items-center gap-2">
+          <span class="text-gold">✓</span>
+          Multiple shops, one place
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- 2. MOVING PRODUCT ADVERTISEMENT STRIP -->
+{% if advertising_products %}
+<section class="bg-white py-7 overflow-hidden border-b border-gray-100">
+
+  <div class="max-w-7xl mx-auto px-4 mb-5 flex items-center justify-between">
+
+    <div>
+      <p class="text-xs uppercase tracking-widest font-bold text-gold">
+        Discover something new
+      </p>
+      <h2 class="text-xl md:text-2xl font-bold text-charcoal mt-1">
+        Products worth exploring
+      </h2>
+    </div>
+
+    <a href="{% url 'shop_list' %}"
+       class="text-brand font-bold text-sm hover:text-gold transition">
+      Explore shops →
+    </a>
+
+  </div>
+
+  <div class="overflow-hidden">
+    <div class="product-marquee">
+
+      <!-- First set -->
+      <div class="product-marquee-track">
+
+        {% for product in advertising_products %}
+        <a href="{{ product.shop.get_absolute_url }}"
+           class="w-56 sm:w-64 shrink-0 group">
+
+          <div class="h-36 sm:h-40 rounded-xl overflow-hidden bg-cream">
+
+            {% if product.image %}
+              <img src="{{ product.image.url }}"
+                   alt="{{ product.name }}"
+                   class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center text-brand">
+                <span class="text-4xl">No image</span>
+              </div>
+            {% endif %}
+
+          </div>
+
+          <p class="mt-2 font-bold text-charcoal truncate">
+            {{ product.name }}
+          </p>
+
+          <p class="text-brand font-bold text-sm">
+            KSh {{ product.price|floatformat:2 }}
+          </p>
+
+        </a>
+        {% endfor %}
+
+      </div>
+
+      <!-- Duplicate set for seamless movement -->
+      <div class="product-marquee-track" aria-hidden="true">
+
+        {% for product in advertising_products %}
+        <a href="{{ product.shop.get_absolute_url }}"
+           tabindex="-1"
+           class="w-56 sm:w-64 shrink-0 group">
+
+          <div class="h-36 sm:h-40 rounded-xl overflow-hidden bg-cream">
+
+            {% if product.image %}
+              <img src="{{ product.image.url }}"
+                   alt=""
+                   class="w-full h-full object-cover">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center text-brand">
+                No image
+              </div>
+            {% endif %}
+
+          </div>
+
+          <p class="mt-2 font-bold text-charcoal truncate">
+            {{ product.name }}
+          </p>
+
+          <p class="text-brand font-bold text-sm">
+            KSh {{ product.price|floatformat:2 }}
+          </p>
+
+        </a>
+        {% endfor %}
+
+      </div>
+
+    </div>
+  </div>
+
+</section>
+{% endif %}
+
+
+<!-- 3. FEATURED PRODUCTS -->
+<section class="py-14 md:py-20 bg-cream">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+
+      <div>
+        <p class="text-gold font-bold uppercase tracking-widest text-xs">
+          Fresh discoveries
+        </p>
+
+        <h2 class="text-3xl md:text-4xl font-bold text-charcoal mt-2">
+          Explore products
+        </h2>
+
+        <p class="text-gray-600 mt-2">
+          Discover products from shops across Kericho.
+        </p>
+      </div>
+
+      <a href="{% url 'shop_list' %}"
+         class="inline-flex items-center gap-2 font-bold text-brand hover:text-gold transition">
+        Browse shops
+        <span>→</span>
+      </a>
+
+    </div>
+
+
+    {% if products %}
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+
+      {% for product in products %}
+
+      <article class="product-card bg-white rounded-2xl overflow-hidden border border-gray-100">
+
+        <a href="{{ product.shop.get_absolute_url }}"
+           class="block">
+
+          <div class="relative aspect-square bg-gray-100 overflow-hidden">
+
+            {% if product.image %}
+              <img src="{{ product.image.url }}"
+                   alt="{{ product.name }}"
+                   loading="lazy"
+                   class="w-full h-full object-cover hover:scale-105 transition duration-500">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center text-gray-400">
+                <span class="text-4xl">No image</span>
+              </div>
+            {% endif %}
+
+            {% if product.stock > 0 %}
+              <span class="absolute top-3 left-3 bg-white/95 text-green-700 text-xs font-bold px-3 py-1.5 rounded-full">
+                In stock
+              </span>
+            {% else %}
+              <span class="absolute top-3 left-3 bg-white/95 text-red-600 text-xs font-bold px-3 py-1.5 rounded-full">
+                Out of stock
+              </span>
+            {% endif %}
+
+          </div>
+
+          <div class="p-3 sm:p-4">
+
+            <h3 class="font-bold text-charcoal text-base sm:text-lg truncate">
+              {{ product.name }}
+            </h3>
+
+            <p class="text-brand font-bold text-lg mt-2">
+              KSh {{ product.price|floatformat:2 }}
+            </p>
+
+            <div class="border-t border-gray-100 mt-3 pt-3">
+
+              <p class="text-xs text-gray-500">
+                Available at
+              </p>
+
+              <p class="text-sm font-semibold text-charcoal truncate mt-1">
+                {{ product.shop.name }}
+              </p>
+
+              <p class="text-xs text-gray-500 truncate mt-1">
+                {{ product.shop.area }}
+              </p>
+
+            </div>
+
+          </div>
+
+        </a>
+
+        <div class="px-3 sm:px-4 pb-4">
+
+          <a href="{{ product.shop.get_absolute_url }}"
+             class="block w-full text-center bg-brand text-white font-semibold text-sm py-2.5 rounded-lg hover:bg-blue-800 transition">
+            Visit shop
+          </a>
+
+        </div>
+
+      </article>
+
+      {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="bg-white border border-gray-100 rounded-2xl text-center px-6 py-16">
+
+      <div class="text-5xl mb-5">🛍️</div>
+
+      <h3 class="text-2xl font-bold text-charcoal">
+        Products are coming soon
+      </h3>
+
+      <p class="text-gray-500 mt-3 max-w-md mx-auto">
+        We're getting local shops ready. Check back soon to discover
+        products from businesses around Kericho.
+      </p>
+
+      <a href="{% url 'shop_list' %}"
+         class="inline-block mt-6 bg-brand text-white font-bold px-7 py-3 rounded-xl hover:bg-blue-800 transition">
+        Explore shops
+      </a>
+
+    </div>
+
+    {% endif %}
+
+  </div>
+</section>
+
+
+<!-- 4. DISCOVER LOCAL SHOPS -->
+<section class="bg-white py-14 md:py-20">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <div class="text-center max-w-2xl mx-auto mb-10">
+
+      <p class="text-gold font-bold uppercase tracking-widest text-xs">
+        Shop local
+      </p>
+
+      <h2 class="text-3xl md:text-4xl font-bold text-charcoal mt-2">
+        Discover local shops
+      </h2>
+
+      <p class="text-gray-600 mt-3">
+        Meet the businesses bringing products and services closer to you.
+      </p>
+
+    </div>
+
+
+    {% if shops %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      {% for shop in shops %}
+
+      <a href="{{ shop.get_absolute_url }}"
+         class="group flex items-center gap-4 p-5 rounded-2xl border border-gray-100 hover:border-brand/30 hover:shadow-lg transition">
+
+        <div class="h-20 w-20 shrink-0 rounded-xl bg-cream overflow-hidden flex items-center justify-center">
+
+          {% if shop.logo %}
+            <img src="{{ shop.logo.url }}"
+                 alt="{{ shop.name }}"
+                 loading="lazy"
+                 class="h-full w-full object-cover">
+          {% else %}
+            <span class="text-3xl font-bold text-brand">
+              {{ shop.name|first|upper }}
+            </span>
+          {% endif %}
+
+        </div>
+
+        <div class="min-w-0">
+
+          <h3 class="font-bold text-lg text-charcoal truncate group-hover:text-brand transition">
+            {{ shop.name }}
+          </h3>
+
+          {% if shop.category %}
+            <p class="text-sm text-gray-500 mt-1">
+              {{ shop.category.name }}
+            </p>
+          {% endif %}
+
+          <p class="text-sm text-gray-500 mt-1 truncate">
+            {{ shop.area }}
+          </p>
+
+          <span class="inline-block mt-2 text-brand text-sm font-bold">
+            Visit shop →
+          </span>
+
+        </div>
+
+      </a>
+
+      {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <p class="text-center text-gray-500 py-8">
+      Local shops will appear here as they are approved.
+    </p>
+
+    {% endif %}
+
+
+    <div class="text-center mt-10">
+
+      <a href="{% url 'shop_list' %}"
+         class="inline-flex items-center justify-center border-2 border-brand text-brand font-bold px-8 py-3 rounded-xl hover:bg-brand hover:text-white transition">
+        Browse all shops
       </a>
 
     </div>
 
   </div>
+
+</section>
+
+
+<!-- 5. SELLER INVITATION -->
+<section class="bg-cream px-4 py-14 md:py-20">
+
+  <div class="relative overflow-hidden max-w-6xl mx-auto rounded-3xl bg-brand text-white px-6 py-14 md:px-12 md:py-16">
+
+    <div class="absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/30"></div>
+    <div class="absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/10"></div>
+
+    <div class="relative max-w-3xl mx-auto text-center">
+
+      <p class="text-gold uppercase tracking-widest text-xs font-bold">
+        Grow with Maduka Hub
+      </p>
+
+      <h2 class="text-3xl md:text-4xl font-bold mt-4">
+        Have a business in Kericho?
+      </h2>
+
+      <p class="mt-4 text-white/85 leading-relaxed max-w-2xl mx-auto">
+        Bring your business online, showcase your products and connect
+        with customers through Maduka Hub.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'open_shop' %}"
+             class="bg-gold text-charcoal font-bold px-8 py-3.5 rounded-xl hover:brightness-105 transition">
+            Create your shop
+          </a>
+        {% else %}
+          <a href="{% url 'signup' %}"
+             class="bg-gold text-charcoal font-bold px-8 py-3.5 rounded-xl hover:brightness-105 transition">
+            Create your shop
+          </a>
+        {% endif %}
+
+        <a href="{% url 'how_it_works' %}"
+           class="border border-white/70 text-white font-bold px-8 py-3.5 rounded-xl hover:bg-white hover:text-brand transition">
+          Learn how it works
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
 </section>
 
 {% endblock %}

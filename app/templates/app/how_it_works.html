@@ -1,85 +1,140 @@
 
 {% extends 'app/base.html' %}
+{% load static %}
 
 {% block title %}How It Works | Maduka Hub{% endblock %}
 
 {% block content %}
-<section class="bg-cream py-16">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-    <div class="text-center max-w-3xl mx-auto mb-14 reveal">
-      <p class="text-brand font-semibold uppercase tracking-wider text-sm">
+<!-- 1. HOW IT WORKS -->
+<section class="relative overflow-hidden bg-white py-20 md:py-24">
+
+  <!-- Decorative background shapes -->
+  <div class="absolute -top-12 -left-12 h-36 w-36 rounded-full bg-gold/10" aria-hidden="true"></div>
+  <div class="absolute top-20 -right-10 h-32 w-32 rounded-full bg-brand/10" aria-hidden="true"></div>
+  <div class="absolute bottom-0 left-1/3 h-24 w-24 rounded-full bg-gold/10" aria-hidden="true"></div>
+
+  <div class="relative max-w-5xl mx-auto px-4">
+
+    <div class="text-center max-w-3xl mx-auto">
+
+      <span class="reveal inline-block rounded-full bg-brand/10 text-brand px-5 py-2 text-sm font-bold tracking-wide">
         Simple. Local. Convenient.
-      </p>
-      <h1 class="text-4xl md:text-5xl font-bold text-charcoal mt-3">
-        How Maduka Hub Works
+      </span>
+
+      <h1 class="reveal delay-1 mt-6 text-4xl md:text-5xl font-bold text-brand">
+        How it works
       </h1>
-      <p class="text-gray-600 mt-5 text-lg">
-        Maduka Hub brings local shops and customers together in one convenient
-        online marketplace in Kericho.
+
+      <p class="reveal delay-2 mt-4 text-charcoal/70 text-lg leading-relaxed">
+        Start selling in three simple steps.
       </p>
-    </div>
-
-    <div class="grid md:grid-cols-3 gap-8">
-
-      <div class="bg-white rounded-2xl p-8 shadow-sm reveal">
-        <div class="w-14 h-14 rounded-xl bg-brand text-white flex items-center justify-center text-2xl font-bold">
-          01
-        </div>
-        <h2 class="text-xl font-bold text-charcoal mt-6">
-          Open your shop
-        </h2>
-        <p class="text-gray-600 mt-3 leading-relaxed">
-          Sign up on Maduka Hub, create your shop, choose your business
-          category and tell customers about your business. Your shop will
-          be reviewed before it becomes publicly available.
-        </p>
-      </div>
-
-      <div class="bg-white rounded-2xl p-8 shadow-sm reveal">
-        <div class="w-14 h-14 rounded-xl bg-gold text-white flex items-center justify-center text-2xl font-bold">
-          02
-        </div>
-        <h2 class="text-xl font-bold text-charcoal mt-6">
-          Add your items
-        </h2>
-        <p class="text-gray-600 mt-3 leading-relaxed">
-          Add products to your shop, upload clear photos, set prices and
-          update your available stock. Customers can then discover your
-          products online.
-        </p>
-      </div>
-
-      <div class="bg-white rounded-2xl p-8 shadow-sm reveal">
-        <div class="w-14 h-14 rounded-xl bg-brand text-white flex items-center justify-center text-2xl font-bold">
-          03
-        </div>
-        <h2 class="text-xl font-bold text-charcoal mt-6">
-          Sell and buy
-        </h2>
-        <p class="text-gray-600 mt-3 leading-relaxed">
-          Customers browse local shops, add products to their carts and
-          place orders. Sellers manage orders through their dashboards
-          and arrange pickup or delivery.
-        </p>
-      </div>
 
     </div>
 
-    <div class="text-center mt-16 reveal">
-      <h2 class="text-3xl font-bold text-charcoal">
+    <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- Step 1 -->
+      <div class="reveal">
+        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
+
+          <div class="mx-auto h-16 w-16 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">
+            1
+          </div>
+
+          <h2 class="mt-5 text-xl font-bold text-charcoal">
+            Open your shop
+          </h2>
+
+          <p class="mt-3 text-charcoal/70 leading-relaxed">
+            Sign up, name your shop and choose a category. It takes only a few minutes.
+          </p>
+
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="reveal delay-1">
+        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
+
+          <div class="mx-auto h-16 w-16 rounded-full bg-gold text-charcoal text-2xl font-bold flex items-center justify-center">
+            2
+          </div>
+
+          <h2 class="mt-5 text-xl font-bold text-charcoal">
+            Add your items
+          </h2>
+
+          <p class="mt-3 text-charcoal/70 leading-relaxed">
+            List what you sell with a photo, a price and how many you have in stock.
+          </p>
+
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="reveal delay-2">
+        <div class="h-full bg-cream border border-brand/10 rounded-2xl p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
+
+          <div class="mx-auto h-16 w-16 rounded-full bg-brand text-white text-2xl font-bold flex items-center justify-center">
+            3
+          </div>
+
+          <h2 class="mt-5 text-xl font-bold text-charcoal">
+            Sell and buy
+          </h2>
+
+          <p class="mt-3 text-charcoal/70 leading-relaxed">
+            Get orders from people nearby, or browse other shops and buy what you need.
+          </p>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- 2. CALL TO ACTION -->
+<section class="bg-cream px-4 py-16 md:py-20">
+
+  <div class="relative overflow-hidden max-w-5xl mx-auto rounded-3xl bg-brand text-white text-center px-6 py-14 md:py-16 shadow-xl">
+
+    <!-- Decorative brand shapes -->
+    <div class="absolute -top-8 -left-8 h-28 w-28 md:h-36 md:w-36 rounded-full bg-gold/80" aria-hidden="true"></div>
+
+    <div class="absolute -bottom-10 -right-8 h-32 w-32 md:h-44 md:w-44 rounded-full bg-white/15" aria-hidden="true"></div>
+
+    <div class="absolute top-8 right-12 h-8 w-8 md:h-12 md:w-12 rounded-full bg-gold/70" aria-hidden="true"></div>
+
+    <div class="absolute bottom-8 left-12 h-6 w-6 md:h-10 md:w-10 rounded-full bg-white/20" aria-hidden="true"></div>
+
+    <!-- CTA content -->
+    <div class="relative max-w-2xl mx-auto">
+
+      <span class="reveal text-gold text-sm font-bold tracking-widest uppercase">
+        Your marketplace starts here
+      </span>
+
+      <h2 class="reveal delay-1 mt-4 text-3xl md:text-4xl font-bold">
         Ready to grow your business?
       </h2>
-      <p class="text-gray-600 mt-4 max-w-2xl mx-auto">
-        Bring your business online and connect with customers across
-        Kericho through Maduka Hub.
+
+      <p class="reveal delay-2 mt-4 text-white/85 max-w-lg mx-auto leading-relaxed">
+        Open your shop on Maduka Hub, showcase your products and reach more customers in Kericho.
       </p>
-      <a href="{% url 'signup' %}"
-         class="inline-block mt-7 bg-brand hover:bg-blue-800 text-white font-semibold px-8 py-3 rounded-xl transition">
+
+      <a
+        href="{% url 'signup' %}"
+        class="reveal delay-3 inline-flex justify-center items-center mt-8 bg-gold text-charcoal font-bold px-9 py-3.5 rounded-xl shadow-lg hover:brightness-105 hover:-translate-y-1 transition duration-300"
+      >
         Create a shop
       </a>
+
     </div>
 
   </div>
 </section>
+
 {% endblock %}
