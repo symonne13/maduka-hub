@@ -229,28 +229,13 @@
 
 </div>
 
-<!-- Mobile sidebar toggle -->
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const menuButton = document.getElementById('menu-btn');
-  const menu = document.getElementById('mobile-menu');
-
-  if (!menuButton || !menu) return;
-
-  menuButton.addEventListener('click', function () {
-    const isHidden = menu.classList.toggle('hidden');
-    menuButton.setAttribute('aria-expanded', String(!isHidden));
-  });
-});
-</script>
 
 {% endblock %}
 
 
 {% block site_footer %}
 
-<footer class="bg-[#17243A] text-white/75 border-t-4 border-gold">
-
+<footer class="bg-[#19365F] text-white/80 border-t-4 border-gold">
   <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
 
     <!-- Brand -->
@@ -258,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       <div class="flex items-center gap-3 mb-4">
 
-        <img src="{% static 'images/logo.svg' %}"
+        <img src="{% static 'images/maduka-hub-logo.png' %}"
              alt="Maduka Hub"
              class="h-9 w-9 object-contain">
 
