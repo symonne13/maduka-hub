@@ -7,16 +7,21 @@
 {% block content %}
 
 <style>
+  /* Continuous forward-only marquee */
   @keyframes product-marquee {
-    0%, 4% { transform: translateX(0); }
-    46%, 50% { transform: translateX(-50%); }
-    96%, 100% { transform: translateX(0); }
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   .product-marquee {
     display: flex;
     width: max-content;
-    animation: product-marquee 48s ease-in-out infinite;
+    animation: product-marquee 48s linear infinite;
+    will-change: transform;
   }
 
   .product-marquee:hover {
@@ -175,7 +180,7 @@
       </div>
 
 
-      <!-- Duplicate set for continuous movement -->
+      <!-- Duplicate set for seamless continuous movement -->
       <div class="product-marquee-track" aria-hidden="true">
 
         {% for product in advertising_products %}
