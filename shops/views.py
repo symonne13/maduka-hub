@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import ProductForm, ShopForm
-
+from .models import ProductCategory
 
 def get_user_shop(request):
     """Return the logged-in user's shop, or None."""
@@ -81,15 +81,31 @@ def edit_shop(request):
     return render(request, 'shops/create_shop.html', {'form': form, 'shop': shop})
 
 
+
 @login_required
 def product_list(request):
     shop = get_user_shop(request)
+
     if not shop:
         messages.info(request, 'Create your shop first, then you can add products.')
         return redirect('create_shop')
 
     products = shop.products.select_related('category')
-    return render(request, 'shops/product_list.html', {'shop': shop, 'products': products})
+
+    categories = ProductCategory.objects.filter(
+        shop=shop
+    ).order_by('name')
+
+    uncategorized_count = products.filter(
+        category__isnull=True
+    ).count()
+
+    return render(request, 'shops/product_list.html', {
+        'shop': shop,
+        'products': products,
+        'categories': categories,
+        'uncategorized_count': uncategorized_count,
+    })
 
 
 @login_required

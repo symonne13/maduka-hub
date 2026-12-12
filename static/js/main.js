@@ -47,3 +47,100 @@ document.querySelectorAll('[data-toggle-password]').forEach((button) => {
     button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   });
 });
+
+
+/* =========================================
+   MADUKA HUB - PRODUCT CATEGORY FILTERS
+========================================= */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const filterContainer = document.getElementById(
+        'product-category-filters'
+    );
+
+    const productCards = document.querySelectorAll('.product-card');
+
+    const noProductsMessage = document.getElementById(
+        'no-products-message'
+    );
+
+    if (!filterContainer || !productCards.length) {
+        return;
+    }
+
+    const filterButtons = filterContainer.querySelectorAll(
+        '[data-category-filter]'
+    );
+
+    filterButtons.forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            const selectedCategory = this.dataset.categoryFilter;
+
+            let visibleProducts = 0;
+
+            // Update active button
+            filterButtons.forEach(function (btn) {
+
+                btn.classList.remove(
+                    'bg-brand',
+                    'text-white'
+                );
+
+                btn.classList.add(
+                    'bg-white',
+                    'text-charcoal',
+                    'border',
+                    'border-gray-200'
+                );
+
+                btn.setAttribute('aria-pressed', 'false');
+
+            });
+
+            this.classList.remove(
+                'bg-white',
+                'text-charcoal',
+                'border',
+                'border-gray-200'
+            );
+
+            this.classList.add(
+                'bg-brand',
+                'text-white'
+            );
+
+            this.setAttribute('aria-pressed', 'true');
+
+            // Filter products
+            productCards.forEach(function (card) {
+
+                const productCategory = card.dataset.category;
+
+                const matches =
+                    selectedCategory === 'all' ||
+                    productCategory === selectedCategory;
+
+                card.classList.toggle('hidden', !matches);
+
+                if (matches) {
+                    visibleProducts++;
+                }
+
+            });
+
+            // Show message when category has no products
+            if (noProductsMessage) {
+                noProductsMessage.classList.toggle(
+                    'hidden',
+                    visibleProducts > 0
+                );
+            }
+
+        });
+
+    });
+
+});
