@@ -71,13 +71,13 @@
   <nav class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
 
     <!-- Brand logo -->
-    <a href="{% url 'home' %}" class="flex items-center gap-3">
+    <a href="{% url 'home' %}" class="flex items-center gap-2 sm:gap-3 shrink-0">
       <img
         src="{% static 'images/maduka-hub-logo.png' %}"
         alt="Maduka Hub logo"
-        class="h-12 w-12 object-contain rounded-full"
+        class="h-10 w-10 sm:h-12 sm:w-12 object-contain rounded-full"
       >
-      <span class="text-2xl font-bold tracking-tight">Maduka Hub</span>
+      <span class="text-xl sm:text-2xl font-bold tracking-tight">Maduka Hub</span>
     </a>
 
     <!-- Desktop navigation -->
@@ -100,11 +100,6 @@
         Shops
       </a>
 
-      <a href="{% url 'cart_detail' %}"
-         class="py-2 border-b-2 {% if n == 'cart_detail' or n == 'checkout' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
-        Cart{% if cart_count %} ({{ cart_count }}){% endif %}
-      </a>
-
       <a href="{% url 'my_orders' %}"
          class="py-2 border-b-2 {% if n == 'my_orders' or n == 'my_order_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
         My orders
@@ -112,49 +107,133 @@
 
       {% endwith %}
 
-      <!-- Create shop -->
-      {% if user.is_authenticated %}
-        <a href="{% url 'open_shop' %}"
-           class="bg-gold text-charcoal font-bold px-5 py-2.5 rounded-lg hover:opacity-90 transition">
-          Create shop
-        </a>
-
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button type="submit"
-                  class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">
-            Logout
-          </button>
-        </form>
-
-      {% else %}
-
-        <a href="{% url 'login' %}"
-           class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">
-          Login
-        </a>
-
-        <a href="{% url 'signup' %}"
-           class="bg-gold text-charcoal font-bold px-5 py-2.5 rounded-lg hover:opacity-90 transition">
-          Create shop
-        </a>
-
-      {% endif %}
+      <a href="{% url 'open_shop' %}"
+         class="bg-gold text-charcoal font-bold px-5 py-2.5 rounded-lg hover:opacity-90 transition">
+        Create shop
+      </a>
 
     </div>
 
-    <!-- Mobile menu button -->
-    <button id="menu-btn" type="button"
-            class="lg:hidden p-2 rounded-lg hover:bg-white/10"
-            aria-label="Open menu" aria-expanded="false">
+    <!-- Right-side icons: cart, account and mobile menu -->
+    <div class="flex items-center gap-2 sm:gap-3">
 
-      <svg class="h-8 w-8" fill="none" stroke="currentColor"
-           stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
-      </svg>
+      <!-- Cart icon: visible on desktop and mobile -->
+      <a href="{% url 'cart_detail' %}"
+         class="relative flex items-center justify-center h-11 w-11 rounded-full hover:bg-white/10 transition"
+         aria-label="View shopping cart">
 
-    </button>
+        <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor"
+             stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M2.25 3h1.5l2.1 11.1a2.25 2.25 0 0 0 2.2 1.83h9.7a2.25 2.25 0 0 0 2.2-1.83L21.75 7.5H5.1"/>
+          <circle cx="9" cy="19.5" r="1.5"/>
+          <circle cx="18" cy="19.5" r="1.5"/>
+        </svg>
 
+        {% if cart_count %}
+          <span class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-gold text-charcoal text-xs font-bold flex items-center justify-center">
+            {{ cart_count }}
+          </span>
+        {% endif %}
+      </a>
+
+      <!-- Person icon and account dropdown -->
+      <div class="relative">
+
+        <button id="account-btn" type="button"
+                class="flex items-center justify-center h-11 w-11 rounded-full hover:bg-white/10 transition"
+                aria-label="Account menu"
+                aria-expanded="false"
+                aria-controls="account-dropdown">
+
+          <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor"
+               stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+          </svg>
+        </button>
+
+        <div id="account-dropdown"
+             class="hidden absolute right-0 top-full mt-3 w-64 bg-white text-charcoal rounded-xl shadow-xl border border-gray-100 overflow-hidden z-[60]">
+
+          {% if user.is_authenticated %}
+
+            <div class="px-4 py-4 bg-gray-50 border-b border-gray-100">
+              <p class="font-bold text-brand">
+                {{ user.full_name|default:user.username }}
+              </p>
+              <p class="text-sm text-gray-500 truncate">
+                {{ user.email }}
+              </p>
+            </div>
+
+            <div class="p-2">
+              <a href="{% url 'dashboard' %}"
+                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-50 hover:text-brand transition">
+                <span>Dashboard</span>
+              </a>
+
+              <a href="{% url 'my_orders' %}"
+                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-50 hover:text-brand transition">
+                <span>My orders</span>
+              </a>
+
+              <a href="{% url 'open_shop' %}"
+                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-50 hover:text-brand transition">
+                <span>My shop / Create shop</span>
+              </a>
+
+              <div class="border-t border-gray-100 my-2"></div>
+
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit"
+                        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-600 hover:bg-red-50 font-semibold transition">
+                  <span>Logout</span>
+                </button>
+              </form>
+            </div>
+
+          {% else %}
+
+            <div class="px-4 py-4 bg-gray-50 border-b border-gray-100">
+              <p class="font-bold text-brand">Welcome to Maduka Hub</p>
+              <p class="text-sm text-gray-500">Sign in to manage your account.</p>
+            </div>
+
+            <div class="p-2">
+              <a href="{% url 'login' %}"
+                 class="flex items-center justify-center gap-2 px-3 py-3 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold transition">
+                Log in
+              </a>
+
+              <a href="{% url 'signup' %}"
+                 class="block text-center px-3 py-3 mt-2 rounded-lg hover:bg-blue-50 text-brand font-semibold transition">
+                Create an account
+              </a>
+            </div>
+
+          {% endif %}
+
+        </div>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button id="menu-btn" type="button"
+              class="lg:hidden p-2 rounded-lg hover:bg-white/10 transition"
+              aria-label="Open menu"
+              aria-expanded="false"
+              aria-controls="mobile-menu">
+
+        <svg class="h-7 w-7" fill="none" stroke="currentColor"
+             stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+    </div>
   </nav>
 
   <!-- Mobile navigation -->
@@ -173,40 +252,14 @@
       Shops
     </a>
 
-    <a href="{% url 'cart_detail' %}" class="block py-3 border-b border-white/10">
-      Cart{% if cart_count %} ({{ cart_count }}){% endif %}
-    </a>
-
     <a href="{% url 'my_orders' %}" class="block py-3 border-b border-white/10">
       My orders
     </a>
 
-    {% if user.is_authenticated %}
-
-      <a href="{% url 'open_shop' %}"
-         class="block mt-4 bg-gold text-charcoal font-bold px-4 py-3 rounded-lg text-center">
-        Create shop
-      </a>
-
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="block w-full text-left py-3">
-          Logout
-        </button>
-      </form>
-
-    {% else %}
-
-      <a href="{% url 'login' %}" class="block py-3 border-b border-white/10">
-        Login
-      </a>
-
-      <a href="{% url 'signup' %}"
-         class="block mt-4 bg-gold text-charcoal font-bold px-4 py-3 rounded-lg text-center">
-        Create shop
-      </a>
-
-    {% endif %}
+    <a href="{% url 'open_shop' %}"
+       class="block mt-4 bg-gold text-charcoal font-bold px-4 py-3 rounded-lg text-center">
+      Create shop
+    </a>
 
   </div>
 
@@ -250,37 +303,11 @@
       <h3 class="text-white font-semibold mb-3">Quick links</h3>
 
       <ul class="space-y-2 text-sm">
-
-        <li>
-          <a href="{% url 'home' %}" class="hover:text-gold">
-            Home
-          </a>
-        </li>
-
-        <li>
-          <a href="{% url 'how_it_works' %}" class="hover:text-gold">
-            How it works
-          </a>
-        </li>
-
-        <li>
-          <a href="{% url 'shop_list' %}" class="hover:text-gold">
-            Browse shops
-          </a>
-        </li>
-
-        <li>
-          <a href="{% url 'cart_detail' %}" class="hover:text-gold">
-            My cart
-          </a>
-        </li>
-
-        <li>
-          <a href="{% url 'open_shop' %}" class="hover:text-gold">
-            Create a shop
-          </a>
-        </li>
-
+        <li><a href="{% url 'home' %}" class="hover:text-gold">Home</a></li>
+        <li><a href="{% url 'how_it_works' %}" class="hover:text-gold">How it works</a></li>
+        <li><a href="{% url 'shop_list' %}" class="hover:text-gold">Browse shops</a></li>
+        <li><a href="{% url 'cart_detail' %}" class="hover:text-gold">My cart</a></li>
+        <li><a href="{% url 'open_shop' %}" class="hover:text-gold">Create a shop</a></li>
       </ul>
     </div>
 
@@ -289,11 +316,9 @@
       <h3 class="text-white font-semibold mb-3">Contact</h3>
 
       <ul class="space-y-3 text-sm">
-
         <li>
           <a href="tel:+254725560621" class="flex items-center gap-3 hover:text-gold">
-            <svg class="h-5 w-5 text-gold shrink-0"
-                 fill="none" stroke="currentColor"
+            <svg class="h-5 w-5 text-gold shrink-0" fill="none" stroke="currentColor"
                  stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round"
                     d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106a1.125 1.125 0 0 0-1.173.417l-.97 1.293a1.125 1.125 0 0 1-1.21.38 12.035 12.035 0 0 1-7.143-7.143 1.125 1.125 0 0 1 .38-1.21l1.293-.97c.363-.272.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/>
@@ -304,8 +329,7 @@
 
         <li>
           <a href="mailto:contact@gmail.com" class="flex items-center gap-3 hover:text-gold">
-            <svg class="h-5 w-5 text-gold shrink-0"
-                 fill="none" stroke="currentColor"
+            <svg class="h-5 w-5 text-gold shrink-0" fill="none" stroke="currentColor"
                  stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round"
                     d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>
@@ -315,8 +339,7 @@
         </li>
 
         <li class="flex items-center gap-3">
-          <svg class="h-5 w-5 text-gold shrink-0"
-               fill="none" stroke="currentColor"
+          <svg class="h-5 w-5 text-gold shrink-0" fill="none" stroke="currentColor"
                stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round"
                   d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
@@ -325,19 +348,61 @@
           </svg>
           <span>Kericho, Kenya</span>
         </li>
-
       </ul>
     </div>
 
   </div>
 
-  <!-- Copyright -->
   <div class="border-t border-white/20 text-center text-sm py-4">
     &copy; {% now "Y" %} Maduka Hub. All rights reserved.
   </div>
 
 </footer>
 {% endblock %}
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const accountBtn = document.getElementById('account-btn');
+    const accountDropdown = document.getElementById('account-dropdown');
+
+    // Mobile navigation
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', function () {
+        const isHidden = mobileMenu.classList.toggle('hidden');
+        menuBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+    }
+
+    // Account dropdown
+    if (accountBtn && accountDropdown) {
+      accountBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+
+        const isHidden = accountDropdown.classList.toggle('hidden');
+        accountBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function (event) {
+        if (!accountDropdown.contains(event.target) &&
+            !accountBtn.contains(event.target)) {
+          accountDropdown.classList.add('hidden');
+          accountBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Close dropdown with Escape
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          accountDropdown.classList.add('hidden');
+          accountBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  });
+</script>
 
 <script src="{% static 'js/main.js' %}" defer></script>
 
