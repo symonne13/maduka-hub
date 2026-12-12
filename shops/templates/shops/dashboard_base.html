@@ -7,7 +7,7 @@
 {% block site_header %}
 
 <header id="site-header"
-        class="sticky top-0 z-50 bg-charcoal text-white border-b-4 border-gold shadow-md">
+        class="sticky top-0 z-50 bg-brand text-white border-b-4 border-gold shadow-md transition-shadow duration-300">
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
 
@@ -56,14 +56,14 @@
         View site
       </a>
 
-      <span class="hidden lg:inline text-white/70">
+      <span class="hidden lg:inline text-white/80">
         {{ user.full_name }}
       </span>
 
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit"
-                class="rounded-lg border border-white/30 px-3 sm:px-4 py-2 font-semibold hover:bg-white/10 transition">
+                class="rounded-lg border border-white/40 px-3 sm:px-4 py-2 font-semibold hover:bg-white/10 transition">
           Logout
         </button>
       </form>
@@ -116,7 +116,7 @@
           Overview
         </a>
 
-        <!-- Shopping section -->
+        <!-- Shopping -->
         <p class="px-3 pt-4 pb-1 text-xs font-bold uppercase tracking-wider text-charcoal/50">
           Shopping
         </p>
@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {% block site_footer %}
 
-<footer class="bg-charcoal text-white/70 border-t-4 border-gold">
+<footer class="bg-[#17243A] text-white/75 border-t-4 border-gold">
 
   <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
 
@@ -351,7 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
   </div>
 
 
-  <div class="border-t border-white/15 text-center text-sm py-5">
+  <div class="border-t border-white/10 text-center text-sm py-5">
     &copy; {% now "Y" %} Maduka Hub. All rights reserved.
   </div>
 
