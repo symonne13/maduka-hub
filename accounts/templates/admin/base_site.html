@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --primary: #1F6B3A;
+    --secondary: #17502B;
+    --accent: #E8A317;
+    --header-color: #ffffff;
+    --header-branding-color: #E8A317;
+    --header-bg: #1F6B3A;
+    --breadcrumbs-bg: #17502B;
+    --link-fg: #1F6B3A;
+    --link-hover-color: #17502B;
+    --button-bg: #1F6B3A;
+    --button-hover-bg: #17502B;
+    --default-button-bg: #1F6B3A;
+    --default-button-hover-bg: #17502B;
+  }
+  #header { padding: 18px 40px; }
+  #site-name a { font-size: 1.6rem; }
+</style>
+{% endblock %}
