@@ -28,6 +28,8 @@
   </script>
 
   <style>
+    html { scroll-padding-top: 6rem; }
+
     /* Only hide elements when JavaScript has confirmed it is running (the "js" class) */
     .js .reveal {
       opacity: 0;
@@ -50,6 +52,7 @@
 </head>
 
 <body class="{% block body_class %}bg-cream{% endblock %} text-charcoal font-sans min-h-screen flex flex-col">
+
 {% block site_header %}
 <!-- MAIN NAVBAR (public site and shopping pages) -->
 <header id="site-header" class="sticky top-0 z-50 bg-brand text-white shadow-md transition-shadow duration-300">
@@ -65,12 +68,12 @@
       {% with n=request.resolver_match.url_name %}
       <a href="{% url 'home' %}"
          class="py-2 border-b-2 {% if n == 'home' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">Home</a>
-      <a href="{% url 'shop_list' %}"
-         class="py-2 border-b-2 {% if n == 'shop_list' or n == 'shop_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">Shops</a>
       <a href="{% url 'home' %}#how-it-works"
          class="py-2 border-b-2 border-transparent hover:border-gold hover:text-gold">How it works</a>
 
       {% if user.is_authenticated %}
+        <a href="{% url 'shop_list' %}"
+           class="py-2 border-b-2 {% if n == 'shop_list' or n == 'shop_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">Shops</a>
         <a href="{% url 'cart_detail' %}"
            class="py-2 border-b-2 {% if n == 'cart_detail' or n == 'checkout' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
         <a href="{% url 'my_orders' %}"
@@ -102,10 +105,10 @@
   <!-- Mobile menu -->
   <div id="mobile-menu" class="hidden lg:hidden border-t border-white/20 px-4 pb-5 pt-2 flex-col text-lg font-semibold">
     <a href="{% url 'home' %}" class="block py-3 border-b border-white/10">Home</a>
-    <a href="{% url 'shop_list' %}" class="block py-3 border-b border-white/10">Shops</a>
     <a href="{% url 'home' %}#how-it-works" class="block py-3 border-b border-white/10">How it works</a>
 
     {% if user.is_authenticated %}
+      <a href="{% url 'shop_list' %}" class="block py-3 border-b border-white/10">Shops</a>
       <a href="{% url 'cart_detail' %}" class="block py-3 border-b border-white/10">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
       <a href="{% url 'my_orders' %}" class="block py-3 border-b border-white/10">My orders</a>
       <a href="{% url 'dashboard' %}" class="block mt-4 bg-gold text-charcoal font-bold px-4 py-3 rounded-lg text-center">Dashboard</a>
@@ -120,6 +123,7 @@
   </div>
 </header>
 {% endblock %}
+
   <!-- PAGE CONTENT -->
   <main class="flex-grow">
     {% block content %}{% endblock %}
@@ -142,7 +146,9 @@
         <h3 class="text-white font-semibold mb-3">Quick links</h3>
         <ul class="space-y-2 text-sm">
           <li><a href="{% url 'home' %}" class="hover:text-gold">Home</a></li>
+          {% if user.is_authenticated %}
           <li><a href="{% url 'shop_list' %}" class="hover:text-gold">Browse shops</a></li>
+          {% endif %}
           <li><a href="{% url 'open_shop' %}" class="hover:text-gold">Open your shop</a></li>
         </ul>
       </div>
