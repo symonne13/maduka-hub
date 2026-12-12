@@ -1,3 +1,4 @@
+
 {% extends 'app/base.html' %}
 
 {% block title %}Browse shops | Maduka Hub{% endblock %}
@@ -33,12 +34,12 @@
   <!-- Shops -->
   {% if shops %}
     <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {% for shop in shops %}
+      {% for shop in shops %}
       <a href="{% url 'shop_detail' shop.slug %}"
          class="group block bg-white rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 overflow-hidden">
 
         <!-- Banner -->
-        <div class="relative h-24 bg-gradient-to-br from-brand via-brand to-gold">
+        <div class="relative h-20 bg-gradient-to-br from-brand via-brand to-gold">
           {% if shop.category %}
             <span class="absolute top-3 right-3 rounded-full bg-white/90 text-brand text-xs font-semibold px-3 py-1">
               {{ shop.category.name }}
@@ -47,8 +48,9 @@
         </div>
 
         <div class="px-5 pb-5">
+
           <!-- Logo -->
-          <div class="-mt-10 h-20 w-20 rounded-full border-4 border-white bg-cream shadow-md overflow-hidden flex items-center justify-center">
+          <div class="relative z-10 -mt-8 h-20 w-20 rounded-full border-4 border-white bg-cream shadow-md overflow-hidden flex items-center justify-center">
             {% if shop.logo %}
               <img src="{{ shop.logo.url }}" alt="{{ shop.name }} logo" class="h-full w-full object-cover">
             {% else %}
