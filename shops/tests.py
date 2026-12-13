@@ -76,8 +76,16 @@ class CheckoutPageTests(CheckoutBase):
         self.assertContains(response, 'Payment phone number')
         self.assertContains(response, 'M-Pesa payments are not available right now.')
         self.assertContains(response, 'Cash at pickup')
-        self.assertContains(response, 'Place order &amp; pay seller manually')
-        self.assertContains(response, 'No automatic payment is taken.')
+        content = response.content.decode()
+        self.assertRegex(
+            content,
+            r'name="payment_method" value="mpesa" id="pay-mpesa"\s+checked\s+class=',
+        )
+        self.assertNotRegex(
+            content,
+            r'name="payment_method" value="manual" id="pay-manual"\s+checked',
+        )
+        self.assertContains(response, 'Choose Pay the seller directly to place your order.')
         self.assertContains(response, 'Call seller')
         self.assertContains(response, 'WhatsApp seller')
         self.assertContains(response, 'tel:+254722222222')
@@ -102,6 +110,18 @@ class CheckoutPageTests(CheckoutBase):
         self.assertEqual(order.total, Decimal('100.00'))
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 4)
+
+    def test_mpesa_validation_error_keeps_checkout_on_payment_step(self):
+        response = self.client.post(reverse('checkout'), {
+            f'fulfilment_{self.shop.pk}': Order.PICKUP,
+            'phone': '0711111111',
+            'payment_method': 'mpesa',
+            'payment_phone': 'invalid',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-initial-step="3"')
+        self.assertContains(response, 'Enter a valid M-Pesa number')
 
     def test_delivery_checkout_requires_and_saves_address(self):
         response = self.client.post(reverse('checkout'), {

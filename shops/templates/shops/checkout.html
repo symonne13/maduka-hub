@@ -33,7 +33,8 @@
     <form method="post" id="checkout-form">
       {% csrf_token %}
     <div id="checkout-wizard"
-         data-initial-step="{% if form.errors %}2{% else %}1{% endif %}">
+         data-initial-step="{% if form.payment_method.errors or form.payment_phone.errors %}3{% elif form.errors %}2{% else %}1{% endif %}"
+         data-mpesa-available="{{ mpesa_available|yesno:'true,false' }}">
 
       <section data-checkout-step="1" role="dialog" aria-modal="true"
                aria-labelledby="fulfilment-title"
@@ -180,7 +181,7 @@
           <div class="bg-green-50 p-5">
             <label class="flex cursor-pointer items-start gap-4">
               <input type="radio" name="payment_method" value="mpesa" id="pay-mpesa"
-                     {% if mpesa_available %}checked{% else %}disabled{% endif %}
+                     {% if form.payment_method.value == 'mpesa' %}checked{% endif %}
                      class="mt-1 h-4 w-4 accent-[#00A94F]">
               <span class="flex-1">
                 <span class="flex flex-wrap items-center gap-3">
@@ -203,7 +204,7 @@
               </p>
               {% if not mpesa_available %}
               <p class="mt-2 text-xs font-semibold text-amber-800">
-                M-Pesa payments are not available right now. Please pay the seller directly.
+                M-Pesa payments are not available right now. Choose Pay the seller directly to place your order.
               </p>
               {% endif %}
               {% if form.payment_phone.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ form.payment_phone.errors.0 }}</p>{% endif %}
@@ -217,7 +218,7 @@
 
         <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4">
           <input type="radio" name="payment_method" value="manual" id="pay-manual"
-                 {% if not mpesa_available %}checked{% endif %} class="mt-1 h-4 w-4">
+                 {% if form.payment_method.value == 'manual' %}checked{% endif %} class="mt-1 h-4 w-4">
           <span>
             <span class="block font-semibold text-charcoal">Pay the seller directly</span>
             <span class="mt-1 block text-sm text-charcoal/60">Place the order now and arrange payment with the seller.</span>
@@ -271,10 +272,14 @@
           <div class="flex flex-col gap-3 sm:items-end">
           <button type="submit" id="place-order-btn"
                   class="rounded-xl bg-brand px-6 py-3 font-bold text-white hover:opacity-90 disabled:opacity-60">
-            {% if mpesa_available %}Place order &amp; pay with M-Pesa{% else %}Place order &amp; pay seller manually{% endif %}
-            </button>
+            Place order
+          </button>
             <p id="submit-hint" class="max-w-sm text-right text-xs text-charcoal/60">
-            {% if mpesa_available %}You will get an M-Pesa prompt on your phone.{% else %}No automatic payment is taken. Contact the seller above to arrange payment.{% endif %}
+            {% if form.payment_method.value == 'mpesa' %}
+              {% if mpesa_available %}You will get an M-Pesa prompt on your phone.{% else %}M-Pesa is unavailable. Choose Pay the seller directly to place your order.{% endif %}
+            {% else %}
+              No automatic payment is taken. Contact the seller above to arrange payment.
+            {% endif %}
             </p>
           </div>
         </div>
@@ -379,10 +384,26 @@ document.addEventListener('DOMContentLoaded', function () {
     const placeOrderBtn = document.getElementById('place-order-btn');
     const mpesaRadio = document.getElementById('pay-mpesa');
     const paymentPhone = document.getElementById('payment-phone');
+    const submitHint = document.getElementById('submit-hint');
+    const mpesaAvailable = wizard.dataset.mpesaAvailable === 'true';
 
     function usingMpesa() {
         return Boolean(mpesaRadio && mpesaRadio.checked);
     }
+
+    function updatePaymentSummary() {
+        if (usingMpesa()) {
+            placeOrderBtn.textContent = 'Place order & pay with M-Pesa';
+            submitHint.textContent = mpesaAvailable
+                ? 'You will get an M-Pesa prompt on your phone.'
+                : 'M-Pesa is unavailable. Choose Pay the seller directly to place your order.';
+        } else {
+            placeOrderBtn.textContent = 'Place order & pay seller manually';
+            submitHint.textContent = 'No automatic payment is taken. Contact the seller above to arrange payment.';
+        }
+    }
+
+    updatePaymentSummary();
 
     function showModal(title, message, state, redirectUrl) {
         modalTitle.textContent = title;
@@ -460,6 +481,9 @@ document.addEventListener('DOMContentLoaded', function () {
     checkout.addEventListener('change', function (event) {
         if (event.target.name && event.target.name.startsWith('fulfilment_')) {
             updateFulfilmentOptions();
+        }
+        if (event.target.name === 'payment_method') {
+            updatePaymentSummary();
         }
     });
 
