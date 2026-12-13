@@ -9,12 +9,8 @@
 <style>
   /* Continuous forward-only marquee */
   @keyframes product-marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
 
   .product-marquee {
@@ -392,12 +388,12 @@
 </section>
 
 
-<!-- 3. SHOP BY CATEGORY -->
-<section class="bg-cream py-14 md:py-20">
+<!-- 3. INTERACTIVE SHOP BY CATEGORY -->
+<section class="bg-cream py-14 md:py-20" id="shop-by-category">
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6">
 
-    <div class="max-w-2xl mb-10">
+    <div class="max-w-2xl mb-9">
 
       <p class="text-gold font-bold uppercase tracking-widest text-xs">
         Find what you need
@@ -408,190 +404,207 @@
       </h2>
 
       <p class="text-gray-600 mt-3">
-        Explore local businesses and discover products organised into categories.
+        Explore products from different local shops, all in one place.
       </p>
 
     </div>
 
-    {% if category_sections %}
+    {% if marketplace_products %}
 
-    <div class="space-y-12">
+    <!-- MAIN CATEGORY FILTERS -->
+    <div class="mb-6">
 
-      {% for category in category_sections %}
+      <p class="text-sm font-bold text-charcoal mb-3">
+        Browse categories
+      </p>
 
-      <div>
+      <div id="main-category-filters"
+           class="flex flex-wrap gap-2">
 
-        <!-- Main shop category -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-gray-200 pb-4">
+        <button type="button"
+                data-main-filter="all"
+                aria-pressed="true"
+                class="category-filter-btn bg-brand text-white border border-brand px-5 py-2.5 rounded-full text-sm font-bold transition">
+          All
+        </button>
 
-          <div>
-            <h3 class="text-2xl font-bold text-charcoal">
-              {{ category.name }}
-            </h3>
+        {% for category in categories %}
 
-            <p class="text-sm text-gray-500 mt-1">
-              Explore shops in this category
-            </p>
-          </div>
+        <button type="button"
+                data-main-filter="{{ category.slug }}"
+                aria-pressed="false"
+                class="category-filter-btn bg-white text-charcoal border border-gray-200 px-5 py-2.5 rounded-full text-sm font-semibold hover:border-brand hover:text-brand transition">
+          {{ category.name }}
+        </button>
 
-          <a href="{% url 'shop_list' %}"
-             class="text-brand font-bold text-sm hover:text-gold transition">
-            Browse all shops →
-          </a>
+        {% endfor %}
 
-        </div>
-
-        <!-- Shops under this category -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-          {% for shop in category.shops.all %}
-
-          <article class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-
-            <!-- Shop information -->
-            <a href="{{ shop.get_absolute_url }}"
-               class="flex items-center gap-4 p-5 group">
-
-              <div class="w-16 h-16 shrink-0 rounded-xl bg-cream overflow-hidden flex items-center justify-center">
-
-                {% if shop.logo %}
-                  <img src="{{ shop.logo.url }}"
-                       alt="{{ shop.name }}"
-                       loading="lazy"
-                       class="w-full h-full object-cover">
-                {% else %}
-                  <span class="text-2xl font-bold text-brand">
-                    {{ shop.name|first|upper }}
-                  </span>
-                {% endif %}
-
-              </div>
-
-              <div class="min-w-0 flex-1">
-
-                <h4 class="font-bold text-lg text-charcoal group-hover:text-brand transition truncate">
-                  {{ shop.name }}
-                </h4>
-
-                <p class="text-sm text-gray-500 mt-1">
-                  {{ shop.area }}
-                </p>
-
-                <span class="text-brand text-sm font-bold inline-block mt-2">
-                  Visit shop →
-                </span>
-
-              </div>
-
-            </a>
-
-            <!-- Product categories belonging to this shop -->
-            {% with product_categories=shop.product_categories.all %}
-
-              {% if product_categories %}
-
-              <div class="border-t border-gray-100 p-5 space-y-5">
-
-                {% for product_category in product_categories %}
-
-                  {% if forloop.counter <= 4 %}
-
-                  <div>
-
-                    <div class="flex items-center justify-between gap-3 mb-3">
-
-                      <h5 class="font-bold text-charcoal">
-                        {{ product_category.name }}
-                      </h5>
-
-                      <a href="{{ shop.get_absolute_url }}"
-                         class="text-xs font-bold text-brand hover:text-gold">
-                        View shop →
-                      </a>
-
-                    </div>
-
-                    {% with category_products=product_category.products.all %}
-
-                      {% if category_products %}
-
-                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-
-                        {% for product in category_products %}
-
-                          {% if forloop.counter <= 4 %}
-
-                          <a href="{{ shop.get_absolute_url }}"
-                             class="group min-w-0">
-
-                            <div class="aspect-square rounded-xl bg-cream overflow-hidden">
-
-                              {% if product.image %}
-                                <img src="{{ product.image.url }}"
-                                     alt="{{ product.name }}"
-                                     loading="lazy"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                              {% else %}
-                                <div class="w-full h-full flex items-center justify-center text-xs text-gray-400">
-                                  No image
-                                </div>
-                              {% endif %}
-
-                            </div>
-
-                            <p class="text-sm font-semibold text-charcoal truncate mt-2">
-                              {{ product.name }}
-                            </p>
-
-                            <p class="text-sm font-bold text-brand mt-1">
-                              KSh {{ product.price|floatformat:2 }}
-                            </p>
-
-                          </a>
-
-                          {% endif %}
-
-                        {% endfor %}
-
-                      </div>
-
-                      {% else %}
-
-                      <p class="text-xs text-gray-400">
-                        No products in this category yet.
-                      </p>
-
-                      {% endif %}
-
-                    {% endwith %}
-
-                  </div>
-
-                  {% endif %}
-
-                {% endfor %}
-
-              </div>
-
-              {% endif %}
-
-            {% endwith %}
-
-          </article>
-
-          {% empty %}
-
-          <p class="text-gray-500">
-            No approved shops in this category yet.
-          </p>
-
-          {% endfor %}
-
-        </div>
+        <button type="button"
+                data-main-filter="uncategorized"
+                aria-pressed="false"
+                class="category-filter-btn bg-white text-charcoal border border-gray-200 px-5 py-2.5 rounded-full text-sm font-semibold hover:border-brand hover:text-brand transition hidden"
+                id="uncategorized-main-filter">
+          Other Shops
+        </button>
 
       </div>
 
+    </div>
+
+
+    <!-- SUBCATEGORY FILTERS -->
+    <div class="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 mb-8">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+
+        <div>
+          <p class="text-sm font-bold text-charcoal">
+            Filter products
+          </p>
+
+          <p class="text-xs text-gray-500 mt-1">
+            Choose a product category to narrow your search.
+          </p>
+        </div>
+
+        <span id="product-result-count"
+              class="text-xs font-semibold text-brand">
+          {{ marketplace_products|length }} products
+        </span>
+
+      </div>
+
+      <div id="subcategory-filters"
+           class="flex flex-wrap gap-2">
+
+        <button type="button"
+                data-subcategory-filter="all"
+                aria-pressed="true"
+                class="subcategory-filter-btn bg-gold text-charcoal border border-gold px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition">
+          All products
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- PRODUCT RESULTS -->
+    <div id="category-products"
+         class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+
+      {% for product in marketplace_products %}
+
+      <article class="category-product-card product-card bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm"
+               data-main-category="{{ product.shop.category.slug|default:'uncategorized' }}"
+               data-subcategory="{{ product.category.slug|default:'uncategorized' }}"
+               data-subcategory-name="{{ product.category.name|default:'Other products' }}">
+
+        <a href="{{ product.shop.get_absolute_url }}" class="block">
+
+          <div class="relative aspect-square bg-cream overflow-hidden">
+
+            {% if product.image %}
+              <img src="{{ product.image.url }}"
+                   alt="{{ product.name }}"
+                   loading="lazy"
+                   class="w-full h-full object-cover hover:scale-105 transition duration-500">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center text-gray-400 text-sm">
+                Product image
+              </div>
+            {% endif %}
+
+            {% if product.stock > 0 %}
+              <span class="absolute top-3 left-3 bg-white text-green-700 text-xs font-bold px-3 py-1.5 rounded-full">
+                In stock
+              </span>
+            {% else %}
+              <span class="absolute top-3 left-3 bg-white text-red-600 text-xs font-bold px-3 py-1.5 rounded-full">
+                Out of stock
+              </span>
+            {% endif %}
+
+          </div>
+
+        </a>
+
+        <div class="p-3 sm:p-4">
+
+          <h3 class="font-bold text-charcoal truncate">
+            {{ product.name }}
+          </h3>
+
+          <p class="text-brand font-bold text-lg mt-2">
+            KSh {{ product.price|floatformat:2 }}
+          </p>
+
+          <p class="text-xs text-gray-500 mt-2 truncate">
+            {{ product.shop.name }}
+          </p>
+
+          <p class="text-xs text-gray-400 mt-1 truncate">
+            {{ product.shop.area }}
+          </p>
+
+          <div class="grid grid-cols-2 gap-2 mt-4">
+
+            <a href="{{ product.shop.get_absolute_url }}"
+               class="flex items-center justify-center text-center bg-brand text-white text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:bg-blue-800 transition">
+              Visit Shop
+            </a>
+
+            {% if product.stock > 0 %}
+
+            <form method="POST" action="{% url 'cart_add' product.id %}">
+              {% csrf_token %}
+
+              <input type="hidden" name="quantity" value="1">
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+              <button type="submit"
+                      class="w-full bg-gold text-charcoal text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:brightness-105 transition">
+                Add to Cart
+              </button>
+            </form>
+
+            {% else %}
+
+            <button disabled
+                    class="bg-gray-200 text-gray-500 text-xs font-bold py-2.5 rounded-lg cursor-not-allowed">
+              Out of Stock
+            </button>
+
+            {% endif %}
+
+          </div>
+
+        </div>
+
+      </article>
+
       {% endfor %}
+
+    </div>
+
+
+    <!-- NO MATCHING PRODUCTS -->
+    <div id="no-category-products"
+         class="hidden bg-white rounded-2xl p-10 text-center border border-gray-100 mt-6">
+
+      <h3 class="text-xl font-bold text-charcoal">
+        No products found
+      </h3>
+
+      <p class="text-gray-500 mt-2">
+        There are currently no products in this category.
+      </p>
+
+      <button type="button"
+              id="reset-category-filters"
+              class="inline-block mt-5 bg-brand text-white font-bold px-7 py-3 rounded-xl hover:bg-blue-800 transition">
+        View all products
+      </button>
 
     </div>
 
@@ -600,12 +613,17 @@
     <div class="bg-white rounded-2xl p-10 text-center border border-gray-100">
 
       <h3 class="text-xl font-bold text-charcoal">
-        Categories are coming soon
+        Products are coming soon
       </h3>
 
       <p class="text-gray-500 mt-2">
-        Approved shop categories will appear here.
+        Approved shops will have their products displayed here.
       </p>
+
+      <a href="{% url 'shop_list' %}"
+         class="inline-block mt-5 bg-brand text-white font-bold px-7 py-3 rounded-xl">
+        Explore shops
+      </a>
 
     </div>
 
@@ -753,5 +771,244 @@
   </div>
 
 </section>
+
+
+<!-- CATEGORY FILTER FUNCTIONALITY -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const mainFilters = document.getElementById('main-category-filters');
+    const subcategoryFilters = document.getElementById('subcategory-filters');
+
+    if (!mainFilters || !subcategoryFilters) {
+        return;
+    }
+
+    const productCards = Array.from(
+        document.querySelectorAll('.category-product-card')
+    );
+
+    if (!productCards.length) {
+        return;
+    }
+
+    const resultCount = document.getElementById('product-result-count');
+    const noProductsMessage = document.getElementById('no-category-products');
+    const resetButton = document.getElementById('reset-category-filters');
+    const uncategorizedButton = document.getElementById('uncategorized-main-filter');
+
+    let selectedMainCategory = 'all';
+    let selectedSubcategory = 'all';
+
+    // Display Other Shops only when uncategorised products exist.
+    const hasUncategorizedProducts = productCards.some(
+        card => card.dataset.mainCategory === 'uncategorized'
+    );
+
+    if (uncategorizedButton && hasUncategorizedProducts) {
+        uncategorizedButton.classList.remove('hidden');
+    }
+
+    // Update the appearance and accessibility state of filter buttons.
+    function updateButtonStyles(container, selector, selectedValue, isMain) {
+
+        container.querySelectorAll(selector).forEach(button => {
+
+            const value = isMain
+                ? button.dataset.mainFilter
+                : button.dataset.subcategoryFilter;
+
+            const isSelected = value === selectedValue;
+
+            button.setAttribute('aria-pressed', String(isSelected));
+
+            if (isMain) {
+
+                button.classList.toggle('bg-brand', isSelected);
+                button.classList.toggle('text-white', isSelected);
+                button.classList.toggle('border-brand', isSelected);
+
+                button.classList.toggle('bg-white', !isSelected);
+                button.classList.toggle('text-charcoal', !isSelected);
+                button.classList.toggle('border-gray-200', !isSelected);
+
+            } else {
+
+                button.classList.toggle('bg-gold', isSelected);
+                button.classList.toggle('border-gold', isSelected);
+
+                button.classList.toggle('bg-white', !isSelected);
+                button.classList.toggle('border-gray-200', !isSelected);
+
+                button.classList.add('text-charcoal');
+
+            }
+
+        });
+
+    }
+
+    // Build subcategory buttons based on the selected main category.
+    function buildSubcategoryButtons() {
+
+        const relevantProducts = productCards.filter(card => {
+
+            return selectedMainCategory === 'all'
+                || card.dataset.mainCategory === selectedMainCategory;
+
+        });
+
+        // Group identical subcategory slugs across different shops.
+        const categories = new Map();
+
+        relevantProducts.forEach(card => {
+
+            const slug = card.dataset.subcategory;
+            const name = card.dataset.subcategoryName;
+
+            if (!categories.has(slug)) {
+                categories.set(slug, name);
+            }
+
+        });
+
+        subcategoryFilters.innerHTML = '';
+
+        const allButton = document.createElement('button');
+
+        allButton.type = 'button';
+        allButton.dataset.subcategoryFilter = 'all';
+        allButton.textContent = 'All products';
+
+        allButton.className =
+            'subcategory-filter-btn bg-gold text-charcoal border border-gold px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition';
+
+        subcategoryFilters.appendChild(allButton);
+
+        categories.forEach((name, slug) => {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.dataset.subcategoryFilter = slug;
+            button.textContent = name;
+
+            button.className =
+                'subcategory-filter-btn bg-white text-charcoal border border-gray-200 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold hover:border-brand hover:text-brand transition';
+
+            subcategoryFilters.appendChild(button);
+
+        });
+
+        updateButtonStyles(
+            subcategoryFilters,
+            '[data-subcategory-filter]',
+            selectedSubcategory,
+            false
+        );
+
+    }
+
+    // Filter products using both selected categories.
+    function filterProducts() {
+
+        let visibleCount = 0;
+
+        productCards.forEach(card => {
+
+            const matchesMain = (
+                selectedMainCategory === 'all'
+                || card.dataset.mainCategory === selectedMainCategory
+            );
+
+            const matchesSubcategory = (
+                selectedSubcategory === 'all'
+                || card.dataset.subcategory === selectedSubcategory
+            );
+
+            const shouldShow = matchesMain && matchesSubcategory;
+
+            card.classList.toggle('hidden', !shouldShow);
+
+            if (shouldShow) {
+                visibleCount++;
+            }
+
+        });
+
+        if (resultCount) {
+            resultCount.textContent =
+                visibleCount + (visibleCount === 1 ? ' product' : ' products');
+        }
+
+        if (noProductsMessage) {
+            noProductsMessage.classList.toggle('hidden', visibleCount > 0);
+        }
+
+        updateButtonStyles(
+            mainFilters,
+            '[data-main-filter]',
+            selectedMainCategory,
+            true
+        );
+
+        updateButtonStyles(
+            subcategoryFilters,
+            '[data-subcategory-filter]',
+            selectedSubcategory,
+            false
+        );
+
+    }
+
+    // Main category selection.
+    mainFilters.addEventListener('click', function (event) {
+
+        const button = event.target.closest('[data-main-filter]');
+
+        if (!button) return;
+
+        selectedMainCategory = button.dataset.mainFilter;
+        selectedSubcategory = 'all';
+
+        buildSubcategoryButtons();
+        filterProducts();
+
+    });
+
+    // Subcategory selection.
+    subcategoryFilters.addEventListener('click', function (event) {
+
+        const button = event.target.closest('[data-subcategory-filter]');
+
+        if (!button) return;
+
+        selectedSubcategory = button.dataset.subcategoryFilter;
+
+        filterProducts();
+
+    });
+
+    // Reset all filters.
+    if (resetButton) {
+
+        resetButton.addEventListener('click', function () {
+
+            selectedMainCategory = 'all';
+            selectedSubcategory = 'all';
+
+            buildSubcategoryButtons();
+            filterProducts();
+
+        });
+
+    }
+
+    // Initial setup.
+    buildSubcategoryButtons();
+    filterProducts();
+
+});
+</script>
 
 {% endblock %}
