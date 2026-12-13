@@ -1,10 +1,16 @@
+import json
+import os
 from decimal import Decimal
+from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
+import requests
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from .models import Product, Shop
+from . import mpesa
+from .models import Order, Payment, Product, Shop
 
 
 def _navbar_markup(response, nav_id):
@@ -13,7 +19,7 @@ def _navbar_markup(response, nav_id):
     return content[start:content.index('</nav>', start)]
 
 
-class CheckoutPageTests(TestCase):
+class CheckoutBase(TestCase):
     def setUp(self):
         user_model = get_user_model()
         seller = user_model.objects.create_user(
@@ -43,10 +49,16 @@ class CheckoutPageTests(TestCase):
         )
 
         self.client.force_login(buyer)
+        self.buyer = buyer
+        self.shop = shop
+        self.product = product
         session = self.client.session
         session['cart'] = {str(product.pk): 1}
         session.save()
 
+
+class CheckoutPageTests(CheckoutBase):
+    @mock.patch.dict(os.environ, {'KCB_BASE_URL': ''})
     def test_checkout_shows_delivery_details_and_payment_frontend(self):
         response = self.client.get(reverse('checkout'))
 
@@ -62,12 +74,10 @@ class CheckoutPageTests(TestCase):
         self.assertContains(response, 'Estate, street or area')
         self.assertContains(response, 'Landmark or specific directions')
         self.assertContains(response, 'Payment phone number')
-        self.assertContains(response, 'This number receives the M-Pesa STK Push.')
-        self.assertContains(response, 'Live M-Pesa payments are not available yet.')
+        self.assertContains(response, 'M-Pesa payments are not available right now.')
         self.assertContains(response, 'Cash at pickup')
-        self.assertContains(response, 'Submit &amp; Pay with M-Pesa')
-        self.assertNotContains(response, 'Place order &amp; pay seller manually')
-        self.assertContains(response, 'Live checkout is not available yet.')
+        self.assertContains(response, 'Place order &amp; pay seller manually')
+        self.assertContains(response, 'No automatic payment is taken.')
         self.assertContains(response, 'Call seller')
         self.assertContains(response, 'WhatsApp seller')
         self.assertContains(response, 'tel:+254722222222')
@@ -75,6 +85,171 @@ class CheckoutPageTests(TestCase):
         self.assertContains(response, 'value="Local Buyer" readonly')
         self.assertContains(response, 'value="buyer@example.com" readonly')
 
+    def test_manual_checkout_creates_order_and_reduces_stock(self):
+        response = self.client.post(reverse('checkout'), {
+            f'fulfilment_{self.shop.pk}': Order.PICKUP,
+            'phone': '0711111111',
+            'delivery_location': '',
+            'delivery_area': '',
+            'delivery_landmark': '',
+            'note': 'Please pack carefully',
+        }, follow=True)
+
+        self.assertEqual(response.status_code, 200)
+        order = Order.objects.get(buyer=self.buyer, shop=self.shop)
+        self.assertEqual(order.fulfilment, Order.PICKUP)
+        self.assertEqual(order.note, 'Please pack carefully')
+        self.assertEqual(order.total, Decimal('100.00'))
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 4)
+
+    def test_delivery_checkout_requires_and_saves_address(self):
+        response = self.client.post(reverse('checkout'), {
+            f'fulfilment_{self.shop.pk}': Order.DELIVERY,
+            'phone': '0711111111',
+            'delivery_location': 'Kericho',
+            'delivery_area': 'Town',
+            'delivery_landmark': 'Near the market',
+        })
+
+        self.assertRedirects(
+            response,
+            reverse('my_order_detail', args=[Order.objects.get().pk]),
+        )
+        order = Order.objects.get()
+        self.assertEqual(order.fulfilment, Order.DELIVERY)
+        self.assertEqual(order.delivery_address, 'Kericho, Town, Near the market')
+
+    def test_cancelling_an_order_twice_does_not_restore_stock_twice(self):
+        self.client.post(reverse('checkout'), {
+            f'fulfilment_{self.shop.pk}': Order.PICKUP,
+            'phone': '0711111111',
+        })
+        order = Order.objects.get()
+
+        self.client.post(reverse('cancel_order', args=[order.pk]))
+        self.client.post(reverse('cancel_order', args=[order.pk]))
+
+        self.product.refresh_from_db()
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CANCELLED)
+        self.assertEqual(self.product.stock, 5)
+
+
+KCB_ENV = {
+    'KCB_CONSUMER_KEY': 'k', 'KCB_CONSUMER_SECRET': 's',
+    'KCB_BASE_URL': 'https://kcb.example', 'KCB_INVOICE_NUMBER': '123-Test',
+}
+
+
+class MpesaTokenTests(SimpleTestCase):
+    @mock.patch('shops.mpesa.requests.post')
+    def test_token_url_has_one_grant_type(self, post):
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {'access_token': 'token'}
+        for token_url in (
+            'https://kcb.example/token',
+            'https://kcb.example/token?grant_type=client_credentials',
+            'https://kcb.example/token?other=value',
+        ):
+            with self.subTest(token_url=token_url), mock.patch.dict(
+                os.environ, {**KCB_ENV, 'KCB_TOKEN_URL': token_url}
+            ):
+                self.assertEqual(mpesa.get_access_token(), 'token')
+                args, kwargs = post.call_args
+                prepared = requests.Request('POST', args[0], params=kwargs['params']).prepare()
+                query = parse_qs(urlsplit(prepared.url).query)
+                self.assertEqual(query['grant_type'], ['client_credentials'])
+
+
+@mock.patch.dict(os.environ, KCB_ENV)
+class MpesaPaymentTests(CheckoutBase):
+    def post_mpesa(self, phone='0712345678'):
+        return self.client.post(reverse('checkout'), {
+            f'fulfilment_{self.shop.pk}': Order.PICKUP,
+            'phone': '0711111111',
+            'payment_method': 'mpesa',
+            'payment_phone': phone,
+        }, headers={'x-requested-with': 'XMLHttpRequest'})
+
+    def callback(self, payment, code=0, receipt='QWE123'):
+        body = {'Body': {'stkCallback': {
+            'MerchantRequestID': 'm1', 'CheckoutRequestID': 'c1',
+            'ResultCode': code, 'ResultDesc': 'ok' if code == 0 else 'Cancelled by user',
+            **({'CallbackMetadata': {'Item': [
+                {'Name': 'Amount', 'Value': 100},
+                {'Name': 'MpesaReceiptNumber', 'Value': receipt},
+                {'Name': 'TransactionDate', 'Value': 20260101120000},
+            ]}} if code == 0 else {}),
+        }}}
+        return self.client.post(
+            reverse('mpesa_callback', args=[payment.callback_token]),
+            json.dumps(body), content_type='application/json',
+        )
+
+    @mock.patch('shops.mpesa.stk_push', return_value=('m1', 'c1'))
+    def test_stk_push_creates_pending_payment_with_normalized_phone(self, push):
+        data = self.post_mpesa('0712345678').json()
+
+        self.assertTrue(data['ok'])
+        payment = Payment.objects.get()
+        self.assertEqual(payment.phone, '254712345678')
+        self.assertEqual(payment.checkout_request_id, 'c1')
+        order = Order.objects.get()
+        self.assertEqual(order.payment, payment)
+        self.assertFalse(order.is_paid)
+        push.assert_called_once()
+
+    @mock.patch('shops.mpesa.stk_push', side_effect=mpesa.MpesaError('Down'))
+    def test_failed_push_cancels_order_and_restores_stock(self, push):
+        response = self.post_mpesa()
+
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(Order.objects.get().status, Order.CANCELLED)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
+
+    @mock.patch('shops.mpesa.stk_push', return_value=('m1', 'c1'))
+    def test_successful_callback_saves_details_and_is_idempotent(self, push):
+        self.post_mpesa()
+        payment = Payment.objects.get()
+
+        self.assertEqual(self.callback(payment).status_code, 200)
+        self.callback(payment, receipt='OTHER')
+
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, Payment.PAID)
+        self.assertEqual(payment.receipt_number, 'QWE123')
+        self.assertEqual(payment.amount_paid, Decimal('100'))
+        self.assertIsNotNone(payment.transaction_date)
+        self.assertTrue(Order.objects.get().is_paid)
+        status = self.client.get(reverse('payment_status', args=[payment.pk])).json()
+        self.assertEqual(status['status'], 'paid')
+
+    @mock.patch('shops.mpesa.stk_push', return_value=('m1', 'c1'))
+    def test_failed_callback_cancels_order_and_restores_stock(self, push):
+        self.post_mpesa()
+        payment = Payment.objects.get()
+
+        self.callback(payment, code=1032)
+
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, Payment.FAILED)
+        self.assertEqual(payment.result_code, 1032)
+        self.assertEqual(Order.objects.get().status, Order.CANCELLED)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
+
+    def test_callback_with_unknown_token_is_rejected(self):
+        response = self.client.post(
+            reverse('mpesa_callback', args=['nope']), '{}', content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_invalid_mpesa_phone_is_rejected(self):
+        response = self.post_mpesa('12345')
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Order.objects.exists())
 
 class DashboardNavbarTests(TestCase):
     def setUp(self):
