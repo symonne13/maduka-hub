@@ -7,30 +7,6 @@
 {% block content %}
 
 <style>
-  /* Continuous forward-only marquee */
-  @keyframes product-marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-
-  .product-marquee {
-    display: flex;
-    width: max-content;
-    animation: product-marquee 48s linear infinite;
-    will-change: transform;
-  }
-
-  .product-marquee:hover {
-    animation-play-state: paused;
-  }
-
-  .product-marquee-track {
-    display: flex;
-    flex-shrink: 0;
-    gap: 1.25rem;
-    padding-right: 1.25rem;
-  }
-
   .product-card {
     transition: transform .25s ease, box-shadow .25s ease;
   }
@@ -40,352 +16,192 @@
     box-shadow: 0 14px 30px rgba(32, 43, 60, .12);
   }
 
-  .showcase-card {
-    width: 245px;
-    flex-shrink: 0;
-    background: white;
-    border: 1px solid #e8edf5;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 5px 18px rgba(32, 43, 60, .07);
+  .hero-slide {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .8s ease;
   }
 
-  @media (max-width: 640px) {
-    .showcase-card {
-      width: 210px;
-    }
+  .hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .hero-slide img {
+    object-position: center;
+    transform: scale(1.30);
+  }
+
+  .hero-slide.is-active img {
+    animation: hero-image-zoom 6s ease-out forwards;
+  }
+
+  @keyframes hero-image-zoom {
+    to { transform: scale(1.40); }
+  }
+
+  .product-marquee {
+    display: flex;
+    width: max-content;
+    animation: product-marquee 42s linear infinite;
+  }
+
+  .product-marquee:hover,
+  .product-marquee:focus-within {
+    animation-play-state: paused;
+  }
+
+  .product-marquee-track {
+    display: flex;
+    flex-shrink: 0;
+    gap: 1rem;
+    padding-right: 1rem;
+  }
+
+  @keyframes product-marquee {
+    to { transform: translateX(-50%); }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+      transition: none;
+    }
+
+    .hero-slide.is-active img {
+      animation: none;
+      transform: scale(1.30);
+    }
+
     .product-marquee {
       animation: none;
     }
   }
+
 </style>
 
 
-<!-- 1. EXPLORE SHOPS / MOVING PRODUCT SHOWCASE -->
-<section class="bg-cream py-12 md:py-16 overflow-hidden">
-
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-8">
-
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-
-      <div>
-        <p class="text-gold font-bold uppercase tracking-widest text-xs">
-          Discover something new
-        </p>
-
-        <h1 class="text-3xl md:text-4xl font-bold text-charcoal mt-2">
-          Explore Shops
-        </h1>
-
-        <p class="text-gray-600 mt-2">
-          Discover products from local businesses around Kericho.
-        </p>
-      </div>
-
-      <a href="{% url 'shop_list' %}"
-         class="inline-flex items-center gap-2 text-brand font-bold hover:text-gold transition">
-        Browse all shops
-        <span>→</span>
-      </a>
-
-    </div>
-
-  </div>
-
-
-  {% if advertising_products %}
-
-  <div class="overflow-hidden">
-    <div class="product-marquee">
-
-      <!-- First product set -->
-      <div class="product-marquee-track">
-
-        {% for product in advertising_products %}
-
-        <article class="showcase-card">
-
-          <a href="{{ product.shop.get_absolute_url }}" class="block">
-
-            <div class="h-40 sm:h-44 bg-white overflow-hidden">
-
-              {% if product.image %}
-                <img src="{{ product.image.url }}"
-                     alt="{{ product.name }}"
-                     class="w-full h-full object-cover hover:scale-105 transition duration-500">
-              {% else %}
-                <div class="w-full h-full flex items-center justify-center bg-white text-brand">
-                  <span class="text-sm font-semibold">Product image</span>
-                </div>
-              {% endif %}
-
-            </div>
-
-          </a>
-
-          <div class="p-4">
-
-            <h2 class="font-bold text-charcoal truncate">
-              {{ product.name }}
-            </h2>
-
-            <p class="text-xs text-gray-500 mt-1 truncate">
-              {{ product.shop.name }}
-            </p>
-
-            <p class="text-brand font-bold text-lg mt-2">
-              KSh {{ product.price|floatformat:2 }}
-            </p>
-
-            <div class="grid grid-cols-2 gap-2 mt-4">
-
-              <a href="{{ product.shop.get_absolute_url }}"
-                 class="flex items-center justify-center text-center bg-brand text-white text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:bg-blue-800 transition">
-                Visit Shop
-              </a>
-
-              {% if product.stock > 0 %}
-              <form method="POST" action="{% url 'cart_add' product.id %}">
-                {% csrf_token %}
-                <input type="hidden" name="quantity" value="1">
-                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-
-                <button type="submit"
-                        class="w-full bg-gold text-charcoal text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:brightness-105 transition">
-                  Add to Cart
-                </button>
-              </form>
-              {% else %}
-              <button disabled
-                      class="w-full bg-gray-200 text-gray-500 text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg cursor-not-allowed">
-                Out of Stock
-              </button>
-              {% endif %}
-
-            </div>
-
-          </div>
-
-        </article>
-
-        {% endfor %}
-
-      </div>
-
-
-      <!-- Duplicate set for seamless continuous movement -->
-      <div class="product-marquee-track" aria-hidden="true">
-
-        {% for product in advertising_products %}
-
-        <article class="showcase-card">
-
-          <div class="h-40 sm:h-44 bg-white overflow-hidden">
-
-            {% if product.image %}
-              <img src="{{ product.image.url }}"
-                   alt=""
-                   class="w-full h-full object-cover">
-            {% else %}
-              <div class="w-full h-full flex items-center justify-center bg-white text-brand">
-                Product image
-              </div>
-            {% endif %}
-
-          </div>
-
-          <div class="p-4">
-
-            <h2 class="font-bold text-charcoal truncate">
-              {{ product.name }}
-            </h2>
-
-            <p class="text-xs text-gray-500 mt-1 truncate">
-              {{ product.shop.name }}
-            </p>
-
-            <p class="text-brand font-bold text-lg mt-2">
-              KSh {{ product.price|floatformat:2 }}
-            </p>
-
-            <div class="grid grid-cols-2 gap-2 mt-4">
-
-              <span class="text-center bg-brand text-white text-xs font-bold py-2.5 rounded-lg">
-                Visit Shop
-              </span>
-
-              <span class="text-center bg-gold text-charcoal text-xs font-bold py-2.5 rounded-lg">
-                Add to Cart
-              </span>
-
-            </div>
-
-          </div>
-
-        </article>
-
-        {% endfor %}
-
-      </div>
-
-    </div>
-  </div>
-
-  {% else %}
-
-  <div class="max-w-7xl mx-auto px-4">
-    <div class="bg-white rounded-2xl p-10 text-center border border-gray-100">
-      <h2 class="text-xl font-bold text-charcoal">
-        Products are coming soon
-      </h2>
-      <p class="text-gray-500 mt-2">
-        Approved shops will have their products displayed here.
-      </p>
-      <a href="{% url 'shop_list' %}"
-         class="inline-block mt-5 bg-brand text-white font-bold px-7 py-3 rounded-xl">
-        Explore shops
-      </a>
-    </div>
-  </div>
-
-  {% endif %}
-
-</section>
-
-
-<!-- 2. POPULAR PRODUCTS -->
-<section class="py-14 md:py-20 bg-white">
-
-  <div class="max-w-7xl mx-auto px-4 sm:px-6">
-
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
-
-      <div>
-        <p class="text-gold font-bold uppercase tracking-widest text-xs">
-          Fresh discoveries
-        </p>
-
-        <h2 class="text-3xl md:text-4xl font-bold text-charcoal mt-2">
-          Popular Products
-        </h2>
-
-        <p class="text-gray-600 mt-2">
-          Find something you love from our local shops.
-        </p>
-      </div>
-
-      <a href="{% url 'shop_list' %}"
-         class="font-bold text-brand hover:text-gold transition">
-        Browse shops →
-      </a>
-
-    </div>
-
-
-    {% if products %}
-
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-
-      {% for product in products %}
-
-      <article class="product-card bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
-
-        <a href="{{ product.shop.get_absolute_url }}" class="block">
-
-          <div class="relative aspect-square bg-cream overflow-hidden">
-
-            {% if product.image %}
-              <img src="{{ product.image.url }}"
-                   alt="{{ product.name }}"
-                   loading="lazy"
-                   class="w-full h-full object-cover hover:scale-105 transition duration-500">
-            {% else %}
-              <div class="w-full h-full flex items-center justify-center text-gray-400">
-                Product image
-              </div>
-            {% endif %}
-
-            {% if product.stock > 0 %}
-              <span class="absolute top-3 left-3 bg-white text-green-700 text-xs font-bold px-3 py-1.5 rounded-full">
-                In stock
-              </span>
-            {% else %}
-              <span class="absolute top-3 left-3 bg-white text-red-600 text-xs font-bold px-3 py-1.5 rounded-full">
-                Out of stock
-              </span>
-            {% endif %}
-
-          </div>
-
-        </a>
-
-        <div class="p-3 sm:p-4">
-
-          <h3 class="font-bold text-charcoal truncate">
+<!-- 1. PRODUCT HERO -->
+<section class="bg-charcoal">
+  {% if hero_products %}
+  <div id="product-hero" class="relative h-[500px] md:h-[600px] overflow-hidden"
+       aria-roledescription="carousel" aria-label="Featured local products">
+    {% for product in hero_products %}
+    <article class="hero-slide absolute inset-0 {% if forloop.first %}is-active{% endif %}"
+             data-hero-slide
+             aria-roledescription="slide"
+             aria-label="{{ forloop.counter }} of {{ hero_products|length }}"
+             {% if not forloop.first %}aria-hidden="true"{% endif %}>
+      <img src="{{ product.image.url }}"
+           alt="{{ product.name }}"
+           class="absolute inset-0 h-full w-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/10"></div>
+      <div class="relative z-10 flex h-full items-center">
+        <div class="max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-14 pb-14">
+          <p class="text-gold font-bold uppercase tracking-[0.2em] text-xs sm:text-sm">
+            Picked from Kericho shops
+          </p>
+          <h1 class="mt-4 max-w-2xl text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight">
             {{ product.name }}
-          </h3>
-
-          <p class="text-brand font-bold text-lg mt-2">
+          </h1>
+          <p class="mt-4 text-lg sm:text-xl text-white/90">
+            From {{ product.shop.name }}{% if product.shop.area %} · {{ product.shop.area }}{% endif %}
+          </p>
+          <p class="mt-3 text-2xl font-bold text-white">
             KSh {{ product.price|floatformat:2 }}
           </p>
-
-          <p class="text-xs text-gray-500 mt-2 truncate">
-            {{ product.shop.name }} · {{ product.shop.area }}
-          </p>
-
-          <div class="grid grid-cols-2 gap-2 mt-4">
-
+          <div class="mt-7 flex flex-wrap gap-3">
             <a href="{{ product.shop.get_absolute_url }}"
-               class="flex items-center justify-center text-center bg-brand text-white text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:bg-blue-800 transition">
-              Visit Shop
+               class="inline-flex items-center justify-center rounded-lg bg-gold px-6 py-3 font-bold text-charcoal hover:brightness-105 transition">
+              Visit shop
             </a>
-
-            {% if product.stock > 0 %}
-            <form method="POST" action="{% url 'cart_add' product.id %}">
-              {% csrf_token %}
-              <input type="hidden" name="quantity" value="1">
-              <input type="hidden" name="next" value="{{ request.get_full_path }}">
-
-              <button type="submit"
-                      class="w-full bg-gold text-charcoal text-xs sm:text-sm font-bold py-2.5 px-2 rounded-lg hover:brightness-105 transition">
-                Add to Cart
-              </button>
-            </form>
-            {% else %}
-            <button disabled
-                    class="bg-gray-200 text-gray-500 text-xs font-bold py-2.5 rounded-lg cursor-not-allowed">
-              Out of Stock
-            </button>
-            {% endif %}
-
+            <a href="{% url 'shop_list' %}"
+               class="inline-flex items-center justify-center rounded-lg border border-white/70 px-6 py-3 font-bold text-white hover:bg-white/10 transition">
+              Browse shops
+            </a>
           </div>
-
         </div>
+      </div>
+    </article>
+    {% endfor %}
 
-      </article>
-
+    {% if hero_products|length > 1 %}
+    <div class="absolute bottom-5 left-6 sm:left-10 lg:left-14 z-20 flex items-center gap-2"
+         aria-label="Choose a featured product">
+      {% for product in hero_products %}
+      <button type="button"
+              data-hero-dot="{{ forloop.counter0 }}"
+              aria-label="Show slide {{ forloop.counter }}"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              class="h-2.5 w-2.5 rounded-full border border-white {% if forloop.first %}bg-gold{% else %}bg-white/50{% endif %}">
+      </button>
       {% endfor %}
-
+      <button type="button"
+              data-hero-prev
+              aria-label="Previous featured product"
+              class="ml-3 rounded-full border border-white/70 px-3 py-1 text-sm font-bold text-white hover:bg-white/10">
+        ←
+      </button>
+      <button type="button"
+              data-hero-next
+              aria-label="Next featured product"
+              class="rounded-full border border-white/70 px-3 py-1 text-sm font-bold text-white hover:bg-white/10">
+        →
+      </button>
     </div>
-
-    {% else %}
-
-    <div class="text-center py-12 bg-cream rounded-2xl">
-      <h3 class="text-xl font-bold text-charcoal">
-        Products are coming soon
-      </h3>
-      <p class="text-gray-500 mt-2">
-        Check back soon to discover products from businesses around Kericho.
-      </p>
-    </div>
-
     {% endif %}
+  </div>
+  {% else %}
+  <div class="max-w-7xl mx-auto px-6 py-20 text-center text-white">
+    <p class="text-gold font-bold uppercase tracking-widest text-xs">Maduka Hub · Kericho</p>
+    <h1 class="mt-3 text-4xl font-bold">Find your next favourite local product</h1>
+    <a href="{% url 'shop_list' %}" class="inline-block mt-6 rounded-lg bg-gold px-6 py-3 font-bold text-charcoal">
+      Browse shops
+    </a>
+  </div>
+  {% endif %}
+</section>
 
+
+<!-- 2. MOVING PRODUCT SHOWCASE -->
+{% if products %}
+<section class="bg-cream py-8 overflow-hidden" aria-label="More products from local shops">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-5 flex items-end justify-between gap-4">
+    <div>
+      <p class="text-gold font-bold uppercase tracking-widest text-xs">More to discover</p>
+      <h2 class="mt-1 text-xl sm:text-2xl font-bold text-charcoal">From local shops</h2>
+    </div>
+    <a href="#shop-by-category" class="text-sm font-bold text-brand hover:text-gold">
+      See all products →
+    </a>
+  </div>
+  <div class="overflow-hidden">
+    <div class="product-marquee w-max">
+      {% for copy in "12" %}
+      <div class="product-marquee-track" {% if not forloop.first %}aria-hidden="true"{% endif %}>
+        {% for product in products %}
+        <a href="{{ product.shop.get_absolute_url }}"
+           {% if not forloop.parentloop.first %}tabindex="-1"{% endif %}
+           class="flex w-64 shrink-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm">
+          <div class="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-cream">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="" class="h-full w-full object-cover">
+            {% else %}
+            <div class="flex h-full items-center justify-center text-[10px] text-gray-400">Product</div>
+            {% endif %}
+          </div>
+          <div class="min-w-0">
+            <p class="truncate font-bold text-charcoal">{{ product.name }}</p>
+            <p class="truncate text-xs text-gray-500">{{ product.shop.name }}</p>
+            <p class="mt-1 text-sm font-bold text-brand">KSh {{ product.price|floatformat:2 }}</p>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
   </div>
 </section>
+{% endif %}
 
 
 <!-- 3. INTERACTIVE SHOP BY CATEGORY -->
@@ -771,6 +587,74 @@
   </div>
 
 </section>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const carousel = document.getElementById('product-hero');
+    if (!carousel) return;
+
+    const slides = Array.from(carousel.querySelectorAll('[data-hero-slide]'));
+    const dots = Array.from(carousel.querySelectorAll('[data-hero-dot]'));
+    if (slides.length < 2) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeIndex = 0;
+    let timer;
+
+    function showSlide(index) {
+        activeIndex = (index + slides.length) % slides.length;
+        slides.forEach((slide, slideIndex) => {
+            const active = slideIndex === activeIndex;
+            slide.classList.toggle('is-active', active);
+            slide.setAttribute('aria-hidden', String(!active));
+        });
+        dots.forEach((dot, dotIndex) => {
+            const active = dotIndex === activeIndex;
+            dot.setAttribute('aria-pressed', String(active));
+            dot.classList.toggle('bg-gold', active);
+            dot.classList.toggle('bg-white/50', !active);
+        });
+    }
+
+    function stopTimer() {
+        window.clearTimeout(timer);
+    }
+
+    function scheduleNext() {
+        stopTimer();
+        if (!reducedMotion.matches) {
+            timer = window.setTimeout(function () {
+                showSlide(activeIndex + 1);
+                scheduleNext();
+            }, 6000);
+        }
+    }
+
+    carousel.querySelector('[data-hero-prev]').addEventListener('click', function () {
+        showSlide(activeIndex - 1);
+        scheduleNext();
+    });
+    carousel.querySelector('[data-hero-next]').addEventListener('click', function () {
+        showSlide(activeIndex + 1);
+        scheduleNext();
+    });
+    dots.forEach(dot => {
+        dot.addEventListener('click', function () {
+            showSlide(Number(dot.dataset.heroDot));
+            scheduleNext();
+        });
+    });
+
+    carousel.addEventListener('mouseenter', stopTimer);
+    carousel.addEventListener('mouseleave', scheduleNext);
+    carousel.addEventListener('focusin', stopTimer);
+    carousel.addEventListener('focusout', function (event) {
+        if (!carousel.contains(event.relatedTarget)) scheduleNext();
+    });
+    scheduleNext();
+});
+</script>
 
 
 <!-- CATEGORY FILTER FUNCTIONALITY -->

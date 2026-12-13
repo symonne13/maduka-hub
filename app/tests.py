@@ -1,3 +1,105 @@
-from django.test import TestCase
+from datetime import date, timedelta
+from decimal import Decimal
+from types import SimpleNamespace
 
-# Create your tests here.
+from django.contrib.auth import get_user_model
+from django.test import SimpleTestCase, TestCase
+
+from shops.models import Product, Shop
+from .views import _select_daily_hero_products
+
+
+class DailyHeroSelectionTests(SimpleTestCase):
+    def setUp(self):
+        self.products = [
+            SimpleNamespace(
+                pk=index,
+                shop_id=index,
+                stock=3,
+                image=f'products/item-{index}.jpg',
+            )
+            for index in range(1, 7)
+        ]
+
+    def test_featured_items_are_stable_within_a_day_and_rotate_daily(self):
+        today = date(2026, 12, 13)
+
+        first_selection = _select_daily_hero_products(self.products, today)
+        same_day_selection = _select_daily_hero_products(self.products, today)
+        next_day_selection = _select_daily_hero_products(
+            self.products,
+            today + timedelta(days=1),
+        )
+
+        self.assertEqual(
+            [product.pk for product in first_selection],
+            [product.pk for product in same_day_selection],
+        )
+        self.assertNotEqual(
+            {product.pk for product in first_selection},
+            {product.pk for product in next_day_selection},
+        )
+        self.assertEqual(len({product.shop_id for product in first_selection}), 4)
+
+    def test_out_of_stock_featured_item_is_replaced(self):
+        today = date(2026, 12, 13)
+        first_selection = _select_daily_hero_products(self.products, today)
+        unavailable = first_selection[0]
+        unavailable.stock = 0
+
+        replacement_selection = _select_daily_hero_products(self.products, today)
+
+        self.assertEqual(len(replacement_selection), 4)
+        self.assertNotIn(unavailable, replacement_selection)
+        self.assertTrue(all(product.stock > 0 for product in replacement_selection))
+        self.assertTrue(
+            {product.pk for product in replacement_selection}
+            - {product.pk for product in first_selection}
+        )
+
+
+class HomePageTests(TestCase):
+    def test_featured_hero_uses_up_to_four_in_stock_product_images(self):
+        owner = get_user_model().objects.create_user(
+            email='seller@example.com',
+            password='test-password',
+            full_name='Local Seller',
+        )
+        shop = Shop.objects.create(
+            owner=owner,
+            name='Fresh Market',
+            area='Kericho',
+            phone='0712345678',
+            is_approved=True,
+        )
+
+        for index in range(5):
+            Product.objects.create(
+                shop=shop,
+                name=f'Fruit {index}',
+                price=Decimal('100.00'),
+                stock=2,
+                image=f'products/fruit-{index}.jpg',
+            )
+
+        Product.objects.create(
+            shop=shop,
+            name='No photo',
+            price=Decimal('100.00'),
+            stock=2,
+        )
+        Product.objects.create(
+            shop=shop,
+            name='Out of stock',
+            price=Decimal('100.00'),
+            stock=0,
+            image='products/out-of-stock.jpg',
+        )
+
+        response = self.client.get('/')
+
+        self.assertEqual(response.status_code, 200)
+        hero_products = response.context['hero_products']
+        self.assertEqual(len(hero_products), 4)
+        self.assertTrue(all(product.image and product.stock > 0 for product in hero_products))
+        self.assertContains(response, 'More to discover')
