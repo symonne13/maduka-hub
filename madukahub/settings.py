@@ -1,4 +1,3 @@
-
 """
 Django settings for madukahub project.
 """
@@ -16,6 +15,7 @@ from dotenv import load_dotenv
 # --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 load_dotenv(BASE_DIR / '.env')
 
@@ -46,6 +46,9 @@ ALLOWED_HOSTS = [
     '.vercel.app',
 ]
 
+if DEBUG:
+    ALLOWED_HOSTS.append('.ngrok-free.app')
+
 extra_hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', '')
 
 ALLOWED_HOSTS += [
@@ -57,6 +60,11 @@ ALLOWED_HOSTS += [
 CSRF_TRUSTED_ORIGINS = [
     'https://*.vercel.app',
 ]
+
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS.append('https://*.ngrok-free.app')
+    # ngrok terminates HTTPS, so build https:// callback URLs behind it
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # --------------------------------------------------
