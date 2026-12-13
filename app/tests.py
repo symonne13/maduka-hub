@@ -161,3 +161,21 @@ class PublicNavbarTests(TestCase):
         self.assert_nav_actions(response, ('Logout', 'My Shop'), ('Create a Shop', 'Login'))
         self.assertIn(f'href="{reverse("my_shop")}"', self.home_shop_action_markup(response))
         self.assertIn('My Shop', self.home_shop_action_markup(response))
+
+    def test_cart_shows_create_shop_for_signed_in_user_without_shop(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('cart_detail'))
+
+        self.assert_nav_actions(response, ('Logout', 'Create a Shop'), ('My Shop', 'Login'))
+
+    def test_cart_shows_my_shop_for_shop_owner(self):
+        Shop.objects.create(
+            owner=self.user,
+            name='Cart Market',
+            area='Kericho',
+            phone='0712345678',
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('cart_detail'))
+
+        self.assert_nav_actions(response, ('Logout', 'My Shop'), ('Create a Shop', 'Login'))
