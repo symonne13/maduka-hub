@@ -22,10 +22,11 @@
   {% if order.status == 'pending' or order.status == 'confirmed' %}
     {% if not order.is_paid %}
     <div class="mt-5 rounded-2xl bg-gold/20 border border-gold p-4">
-      <p class="font-semibold">How to pay</p>
+      <p class="font-semibold">Pay with M-Pesa</p>
       <p class="text-sm mt-1">
-        Send <strong>KES {{ order.total|floatformat:"0" }}</strong> by M-Pesa to
-        <strong>{{ order.shop.phone }}</strong> ({{ order.shop.name }}). The seller will mark your order as paid.
+        Open M-Pesa and use Send Money to pay
+        <strong>KES {{ order.total|floatformat:"0" }}</strong> to
+        <strong>{{ order.shop.phone }}</strong> for {{ order.shop.name }}. The seller will mark your order as paid.
       </p>
     </div>
     {% endif %}

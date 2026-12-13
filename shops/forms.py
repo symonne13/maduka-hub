@@ -101,7 +101,15 @@ class ProductForm(forms.ModelForm):
 
 
 class CheckoutForm(forms.Form):
-    phone = forms.CharField(max_length=15, label='Your phone number')
+    phone = forms.CharField(
+        max_length=15,
+        label='Your M-Pesa phone number',
+        widget=forms.TextInput(attrs={
+            'type': 'tel',
+            'placeholder': '07XX XXX XXX',
+            'autocomplete': 'tel',
+        }),
+    )
     address = forms.CharField(
         required=False,
         label='Delivery address or landmark',
