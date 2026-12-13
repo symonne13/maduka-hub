@@ -5,7 +5,7 @@ import math
 import os
 import re
 from datetime import datetime
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
 import requests
 from django.utils import timezone
@@ -38,7 +38,7 @@ def normalize_phone(value):
     return phone if re.fullmatch(r'254[17]\d{8}', phone) else None
 
 
-def get_access_token(request):
+def get_access_token():
     client_id = os.getenv('KCB_CONSUMER_KEY')
     client_secret = os.getenv('KCB_CONSUMER_SECRET')
     base_url = os.getenv('KCB_BASE_URL')
@@ -47,17 +47,38 @@ def get_access_token(request):
         return None
 
     auth_value = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
-    url = f"{base_url}/token?grant_type=client_credentials"
+    token_url = os.getenv('KCB_TOKEN_URL') or f"{base_url.rstrip('/')}/token"
+    parsed_url = urlsplit(token_url)
+    query = parse_qs(parsed_url.query)
+    query.pop('grant_type', None)
+    token_url = urlunsplit((
+        parsed_url.scheme,
+        parsed_url.netloc,
+        parsed_url.path,
+        urlencode(query, doseq=True),
+        parsed_url.fragment,
+    ))
 
     headers = {
         'Content-Type': 'application/x-www-form-urlencoded',
         'Authorization': f'Basic {auth_value}'
     }
     try:
-        response = requests.post(url, headers=headers, timeout=30)
+        response = requests.post(
+            token_url,
+            headers=headers,
+            params={'grant_type': 'client_credentials'},
+            timeout=TIMEOUT,
+        )
         if response.status_code == 200:
-            return response.json().get('access_token')
-    except requests.RequestException:
+            access_token = response.json().get('access_token')
+            if access_token:
+                return access_token
+            logger.error('KCB token response did not contain an access token')
+        else:
+            logger.error('KCB token request failed: status=%s', response.status_code)
+    except (requests.RequestException, ValueError):
+        logger.exception('KCB token request failed')
         return None
 
     return None
@@ -66,7 +87,7 @@ def get_access_token(request):
 
 def stk_push(phone, amount, callback_url, description='Maduka Hub order'):
     """Send the STK Push prompt. Returns (merchant_request_id, checkout_request_id)."""
-    token = get_access_token(requests.request)
+    token = get_access_token()
     if not token:
         raise MpesaError('Could not reach the payment service. Please try again.')
 

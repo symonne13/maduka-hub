@@ -161,6 +161,21 @@ class MpesaTokenTests(SimpleTestCase):
                 query = parse_qs(urlsplit(prepared.url).query)
                 self.assertEqual(query['grant_type'], ['client_credentials'])
 
+    @mock.patch('shops.mpesa.requests.post')
+    def test_token_url_defaults_to_base_url_without_duplicate_slash(self, post):
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {'access_token': 'token'}
+        with mock.patch.dict(os.environ, {
+            **KCB_ENV,
+            'KCB_BASE_URL': 'https://kcb.example/',
+            'KCB_TOKEN_URL': '',
+        }):
+            self.assertEqual(mpesa.get_access_token(), 'token')
+
+        args, kwargs = post.call_args
+        prepared = requests.Request('POST', args[0], params=kwargs['params']).prepare()
+        self.assertEqual(urlsplit(prepared.url).path, '/token')
+
 
 @mock.patch.dict(os.environ, KCB_ENV)
 class MpesaPaymentTests(CheckoutBase):
