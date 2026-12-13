@@ -1,4 +1,3 @@
-
 // =========================================
 // MADUKA HUB - MAIN JAVASCRIPT
 // =========================================
@@ -64,6 +63,13 @@ function initializeMadukaHub() {
                 publicMenuBtn.setAttribute('aria-expanded', 'false');
             });
 
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1280) {
+                publicMobileMenu.classList.add('hidden');
+                publicMenuBtn.setAttribute('aria-expanded', 'false');
+            }
         });
 
     }
