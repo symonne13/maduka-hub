@@ -1,4 +1,9 @@
+from django.conf import settings
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.views import (
+    PasswordResetDoneView as DjangoPasswordResetDoneView,
+)
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -6,6 +11,15 @@ from django.views.decorators.http import require_POST
 from .forms import LoginForm, SignupForm
 
 User = get_user_model()
+
+
+class PasswordResetDoneView(DjangoPasswordResetDoneView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['email_uses_console_backend'] = (
+            settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
+        )
+        return context
 
 
 def signup_view(request):

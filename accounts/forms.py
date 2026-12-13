@@ -1,9 +1,35 @@
 from django import forms
+from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 User = get_user_model()
+
+PASSWORD_INPUT_CLASS = (
+    'w-full border border-gray-300 rounded-lg px-4 py-2 '
+    'focus:outline-none focus:ring-2 focus:ring-brand'
+)
+
+
+class StyledPasswordResetForm(PasswordResetForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].widget.attrs.update({
+            'class': PASSWORD_INPUT_CLASS,
+            'placeholder': 'you@example.com',
+            'autocomplete': 'email',
+        })
+
+
+class StyledSetPasswordForm(SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.update({
+                'class': PASSWORD_INPUT_CLASS,
+                'autocomplete': 'new-password',
+            })
 
 
 class SignupForm(forms.Form):
