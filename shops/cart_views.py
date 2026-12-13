@@ -47,18 +47,24 @@ def cart_add(request, product_id):
     quantity = max(1, _quantity(request))
     cart = Cart(request)
     new_qty = cart.add(product, quantity)
-
-    if new_qty < quantity + (new_qty - quantity):
-        pass
-
-    messages.success(request, f'"{product.name}" is in your cart ({new_qty}).')
+    if new_qty < quantity:
+        messages.warning(
+            request,
+            f'Only {new_qty} of "{product.name}" could be added because of available stock.',
+        )
+    else:
+        messages.success(request, f'"{product.name}" is in your cart ({new_qty}).')
     return _back(request, fallback)
 
 
 @require_POST
 def cart_update(request, product_id):
     product = get_object_or_404(Product, pk=product_id)
-    Cart(request).set(product, _quantity(request))
+    quantity = max(0, _quantity(request))
+    if quantity > product.stock:
+        quantity = product.stock
+        messages.warning(request, f'Only {product.stock} of "{product.name}" are available.')
+    Cart(request).set(product, quantity)
     return redirect('cart_detail')
 
 
