@@ -4,9 +4,16 @@ from types import SimpleNamespace
 
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
 
 from shops.models import Product, Shop
 from .views import _select_daily_hero_products
+
+
+def _navbar_markup(response, nav_id):
+    content = response.content.decode()
+    start = content.index(f'<nav id="{nav_id}"')
+    return content[start:content.index('</nav>', start)]
 
 
 class DailyHeroSelectionTests(SimpleTestCase):
@@ -103,3 +110,43 @@ class HomePageTests(TestCase):
         self.assertEqual(len(hero_products), 4)
         self.assertTrue(all(product.image and product.stock > 0 for product in hero_products))
         self.assertContains(response, 'More to discover')
+
+
+class PublicNavbarTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            email='nav-user@example.com',
+            password='test-password',
+            full_name='Navbar User',
+        )
+
+    def assert_nav_actions(self, response, expected, unexpected=()):
+        for nav_id in ('public-desktop-nav', 'public-mobile-nav'):
+            nav = _navbar_markup(response, nav_id)
+            for label in expected:
+                self.assertIn(label, nav)
+            for label in unexpected:
+                self.assertNotIn(label, nav)
+
+    def test_visitor_sees_create_shop_and_login(self):
+        response = self.client.get(reverse('home'))
+
+        self.assert_nav_actions(response, ('Create a Shop', 'Login'), ('Logout', 'My Shop'))
+
+    def test_signed_in_user_without_shop_sees_logout_and_create_shop(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('home'))
+
+        self.assert_nav_actions(response, ('Logout', 'Create a Shop'), ('My Shop', 'Login'))
+
+    def test_shop_owner_sees_logout_and_my_shop(self):
+        Shop.objects.create(
+            owner=self.user,
+            name='Local Market',
+            area='Kericho',
+            phone='0712345678',
+        )
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('home'))
+
+        self.assert_nav_actions(response, ('Logout', 'My Shop'), ('Create a Shop', 'Login'))

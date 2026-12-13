@@ -7,6 +7,12 @@ from django.urls import reverse
 from .models import Product, Shop
 
 
+def _navbar_markup(response, nav_id):
+    content = response.content.decode()
+    start = content.index(f'<nav id="{nav_id}"')
+    return content[start:content.index('</nav>', start)]
+
+
 class CheckoutPageTests(TestCase):
     def setUp(self):
         user_model = get_user_model()
@@ -68,3 +74,37 @@ class CheckoutPageTests(TestCase):
         self.assertContains(response, 'https://wa.me/254722222222')
         self.assertContains(response, 'value="Local Buyer" readonly')
         self.assertContains(response, 'value="buyer@example.com" readonly')
+
+
+class DashboardNavbarTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            email='dashboard-nav@example.com',
+            password='test-password',
+            full_name='Dashboard User',
+        )
+        self.client.force_login(self.user)
+
+    def assert_nav_actions(self, response, expected, unexpected=()):
+        for nav_id in ('public-desktop-nav', 'public-mobile-nav'):
+            nav = _navbar_markup(response, nav_id)
+            for label in expected:
+                self.assertIn(label, nav)
+            for label in unexpected:
+                self.assertNotIn(label, nav)
+
+    def test_non_owner_gets_logout_and_create_shop_on_dashboard_header(self):
+        response = self.client.get(reverse('create_shop'))
+
+        self.assert_nav_actions(response, ('Logout', 'Create a Shop'), ('My Shop', 'Login'))
+
+    def test_shop_owner_gets_logout_and_my_shop_on_dashboard_header(self):
+        Shop.objects.create(
+            owner=self.user,
+            name='Owner Market',
+            area='Kericho',
+            phone='0712345678',
+        )
+        response = self.client.get(reverse('my_shop'))
+
+        self.assert_nav_actions(response, ('Logout', 'My Shop'), ('Create a Shop', 'Login'))
