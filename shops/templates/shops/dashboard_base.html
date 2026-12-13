@@ -2,41 +2,44 @@
 {% extends 'app/base.html' %}
 {% load static %}
 
-{% block body_class %}bg-gray-100{% endblock %}
+{% block title %}Dashboard | Maduka Hub{% endblock %}
+
+{% block body_class %}bg-cream{% endblock %}
 
 {% block site_header %}
 
 <header id="site-header"
         class="sticky top-0 z-50 bg-brand text-white border-b-4 border-gold shadow-md transition-shadow duration-300">
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3">
 
-    <!-- Brand and mobile menu -->
-    <div class="flex items-center gap-3">
+    <!-- Brand and hamburger -->
+    <div class="flex items-center gap-3 shrink-0">
 
       <button id="menu-btn"
               type="button"
               class="md:hidden p-2 rounded-lg hover:bg-white/10 transition"
-              aria-label="Toggle dashboard menu"
+              aria-label="Toggle dashboard sidebar"
               aria-expanded="false"
               aria-controls="mobile-menu">
 
         <svg class="h-7 w-7" fill="none" stroke="currentColor"
-             stroke-width="2" viewBox="0 0 24 24">
+             stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round"
+                stroke-linejoin="round"
                 d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
 
       </button>
 
-      <a href="{% url 'dashboard' %}"
-         class="flex items-center gap-3 min-w-0">
+      <a href="{% url 'home' %}"
+         class="flex items-center gap-2 sm:gap-3 min-w-0">
 
         <img src="{% static 'images/maduka-hub-logo.png' %}"
              alt="Maduka Hub logo"
-             class="h-11 w-11 object-contain">
+             class="h-10 w-10 sm:h-11 sm:w-11 object-contain">
 
-        <span class="text-xl sm:text-2xl font-bold tracking-tight">
+        <span class="text-lg sm:text-2xl font-bold tracking-tight whitespace-nowrap">
           Maduka Hub
         </span>
 
@@ -44,19 +47,66 @@
 
     </div>
 
-    <!-- Header actions -->
-    <div class="flex items-center gap-3 sm:gap-5">
 
-      <!-- Cart icon -->
+    <!-- Desktop navigation -->
+    <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-sm xl:text-base font-semibold">
+
+      {% with n=request.resolver_match.url_name %}
+
+      <a href="{% url 'home' %}"
+         class="py-2 border-b-2 transition
+         {% if n == 'home' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
+        Home
+      </a>
+
+      <a href="{% url 'how_it_works' %}"
+         class="py-2 border-b-2 transition
+         {% if n == 'how_it_works' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
+        How it works
+      </a>
+
+      <a href="{% url 'shop_list' %}"
+         class="py-2 border-b-2 transition
+         {% if n == 'shop_list' or n == 'shop_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
+        Shops
+      </a>
+
+      <a href="{% url 'my_orders' %}"
+         class="py-2 border-b-2 transition
+         {% if n == 'my_orders' or n == 'my_order_detail' %}border-gold text-gold{% else %}border-transparent hover:border-gold hover:text-gold{% endif %}">
+        My orders
+      </a>
+
+      {% endwith %}
+
+      {% if user.shop %}
+        <a href="{% url 'my_shop' %}"
+           class="bg-gold text-charcoal font-bold px-4 xl:px-5 py-2.5 rounded-lg hover:brightness-105 transition whitespace-nowrap">
+          My Shop
+        </a>
+      {% else %}
+        <a href="{% url 'create_shop' %}"
+           class="bg-gold text-charcoal font-bold px-4 xl:px-5 py-2.5 rounded-lg hover:brightness-105 transition whitespace-nowrap">
+          Create Shop
+        </a>
+      {% endif %}
+
+    </nav>
+
+
+    <!-- Cart and account actions -->
+    <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+
+      <!-- Cart -->
       <a href="{% url 'cart_detail' %}"
          class="relative p-2 rounded-lg hover:bg-white/10 transition"
          aria-label="View shopping cart"
          title="My cart">
 
         <svg class="h-6 w-6" fill="none" stroke="currentColor"
-             stroke-width="1.8" viewBox="0 0 24 24">
+             stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 3h2l2.2 11.2a2 2 0 002 1.6h8.9a2 2 0 002-1.6L22 7H6"/>
+                d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/>
           <circle cx="10" cy="20" r="1"/>
           <circle cx="18" cy="20" r="1"/>
         </svg>
@@ -69,6 +119,7 @@
 
       </a>
 
+
       <!-- Account dropdown -->
       <div class="relative">
 
@@ -80,21 +131,21 @@
                 aria-controls="account-dropdown">
 
           <svg class="h-6 w-6" fill="none" stroke="currentColor"
-               stroke-width="1.8" viewBox="0 0 24 24">
+               stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="8" r="4"/>
             <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M4 21a8 8 0 0116 0"/>
+                  d="M4 21a8 8 0 0 1 16 0"/>
           </svg>
 
         </button>
 
         <div id="account-dropdown"
-             class="hidden absolute right-0 top-full mt-3 w-64 bg-white text-charcoal rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50">
+             class="hidden absolute right-0 top-full mt-3 w-64 bg-white text-charcoal rounded-xl shadow-xl border border-gray-100 overflow-hidden z-[60]">
 
           <div class="px-4 py-4 bg-cream border-b border-gray-100">
 
             <p class="font-bold truncate">
-              {{ user.full_name }}
+              {{ user.full_name|default:user.username }}
             </p>
 
             <p class="text-xs text-gray-500 truncate mt-1">
@@ -105,25 +156,33 @@
 
           <div class="p-2">
 
-            <a href="{% url 'dashboard' %}"
-               class="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-cream transition">
-              Dashboard
-            </a>
+            {% if user.shop %}
+              <a href="{% url 'my_shop' %}"
+                 class="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-semibold hover:bg-cream transition">
 
-            <a href="{% url 'home' %}"
-               class="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-cream transition">
-              View website
-            </a>
+                <svg class="h-5 w-5 text-brand" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 10h18M5 10V6l2-3h10l2 3v4M5 10v11h14V10M9 21v-6h6v6"/>
+                </svg>
 
-            <a href="{% url 'my_shop' %}"
-               class="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-cream transition">
-              My shop
-            </a>
+                My Shop
+              </a>
+            {% else %}
+              <a href="{% url 'create_shop' %}"
+                 class="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-semibold hover:bg-cream transition">
 
-            <a href="{% url 'my_orders' %}"
-               class="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-cream transition">
-              My orders
-            </a>
+                <svg class="h-5 w-5 text-brand" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 5v14m-7-7h14"/>
+                </svg>
+
+                Create your shop
+              </a>
+            {% endif %}
 
           </div>
 
@@ -133,7 +192,15 @@
               {% csrf_token %}
 
               <button type="submit"
-                      class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold text-red-600 hover:bg-red-50 transition">
+                      class="w-full flex items-center gap-3 text-left px-3 py-3 rounded-lg text-sm font-bold text-red-600 hover:bg-red-50 transition">
+
+                <svg class="h-5 w-5" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m-6-3h12m0 0-3-3m3 3-3 3"/>
+                </svg>
+
                 Logout
               </button>
 
@@ -158,9 +225,9 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:flex md:gap-6">
 
-  <!-- Dashboard sidebar -->
+  <!-- DASHBOARD SIDEBAR -->
   <aside id="mobile-menu"
-         class="hidden md:block md:w-60 shrink-0 md:self-start md:sticky md:top-24 mb-5 md:mb-0">
+         class="hidden md:block md:w-60 lg:w-64 shrink-0 md:self-start md:sticky md:top-24 mb-5 md:mb-0">
 
     <div class="w-full bg-white border border-gray-200 rounded-2xl shadow-sm p-3">
 
@@ -175,8 +242,9 @@
 
         <div class="min-w-0">
           <p class="font-bold text-charcoal truncate">
-            {{ user.full_name }}
+            {{ user.full_name|default:user.username }}
           </p>
+
           <p class="text-xs text-charcoal/60 truncate">
             {{ user.email }}
           </p>
@@ -184,23 +252,54 @@
 
       </div>
 
+
       <nav class="flex flex-col gap-1 text-sm font-semibold">
 
+        <!-- Overview -->
         <a href="{% url 'dashboard' %}"
-           class="px-3 py-2.5 rounded-lg transition
+           class="flex items-center gap-3 px-3 py-3 rounded-lg transition
            {% if n == 'dashboard' %}bg-brand text-white{% else %}text-charcoal hover:bg-brand/10{% endif %}">
+
+          <svg class="h-5 w-5 shrink-0" fill="none"
+               stroke="currentColor" stroke-width="1.8"
+               viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="1"/>
+            <rect x="13" y="3" width="8" height="5" rx="1"/>
+            <rect x="13" y="10" width="8" height="11" rx="1"/>
+            <rect x="3" y="13" width="8" height="8" rx="1"/>
+          </svg>
+
           Overview
         </a>
 
+
+        <!-- Explore -->
         <p class="px-3 pt-4 pb-1 text-xs font-bold uppercase tracking-wider text-charcoal/50">
-          Shopping
+          Explore Maduka Hub
         </p>
+
+        <a href="{% url 'home' %}"
+           class="px-3 py-2.5 rounded-lg transition text-charcoal hover:bg-brand/10">
+          Home
+        </a>
+
+        <a href="{% url 'how_it_works' %}"
+           class="px-3 py-2.5 rounded-lg transition
+           {% if n == 'how_it_works' %}bg-brand text-white{% else %}text-charcoal hover:bg-brand/10{% endif %}">
+          How it works
+        </a>
 
         <a href="{% url 'shop_list' %}"
            class="px-3 py-2.5 rounded-lg transition
            {% if n == 'shop_list' or n == 'shop_detail' %}bg-brand text-white{% else %}text-charcoal hover:bg-brand/10{% endif %}">
           Browse shops
         </a>
+
+
+        <!-- Shopping -->
+        <p class="px-3 pt-4 pb-1 text-xs font-bold uppercase tracking-wider text-charcoal/50">
+          Shopping
+        </p>
 
         <a href="{% url 'cart_detail' %}"
            class="px-3 py-2.5 rounded-lg flex items-center justify-between transition
@@ -222,8 +321,10 @@
           My orders
         </a>
 
+
+        <!-- Shop management -->
         <p class="px-3 pt-4 pb-1 text-xs font-bold uppercase tracking-wider text-charcoal/50">
-          My shop
+          My Shop
         </p>
 
         {% if user.shop %}
@@ -276,11 +377,13 @@
 
   </aside>
 
-  <!-- Dashboard main content -->
+
+  <!-- DASHBOARD MAIN CONTENT -->
   <main class="flex-1 min-w-0">
 
     {% if messages %}
       <div class="space-y-3 mb-5">
+
         {% for message in messages %}
 
           <div class="rounded-xl border text-sm px-4 py-3
@@ -293,6 +396,7 @@
           </div>
 
         {% endfor %}
+
       </div>
     {% endif %}
 
@@ -311,6 +415,7 @@
 
   <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
 
+    <!-- Brand -->
     <div>
 
       <div class="flex items-center gap-3 mb-4">
@@ -328,13 +433,15 @@
       <p class="text-sm leading-relaxed max-w-sm">
         Many shops, one place. Buy and sell with people in Kericho.
       </p>
-      
-     <p class="text-gold text-xs font-semibold tracking-widest mt-3">
+
+      <p class="text-gold text-xs font-semibold tracking-widest mt-3">
         SHOP • CONNECT • GROW
       </p>
 
     </div>
 
+
+    <!-- Quick links -->
     <div>
 
       <h3 class="text-white font-semibold mb-4">
@@ -344,8 +451,8 @@
       <ul class="space-y-3 text-sm">
 
         <li><a href="{% url 'home' %}" class="hover:text-gold transition">Home</a></li>
+        <li><a href="{% url 'how_it_works' %}" class="hover:text-gold transition">How it works</a></li>
         <li><a href="{% url 'shop_list' %}" class="hover:text-gold transition">Browse shops</a></li>
-        <li><a href="{% url 'open_shop' %}" class="hover:text-gold transition">Open your shop</a></li>
         <li><a href="{% url 'my_orders' %}" class="hover:text-gold transition">My orders</a></li>
         <li><a href="{% url 'cart_detail' %}" class="hover:text-gold transition">My cart</a></li>
 
@@ -353,6 +460,8 @@
 
     </div>
 
+
+    <!-- Contact -->
     <div>
 
       <h3 class="text-white font-semibold mb-4">
@@ -361,8 +470,18 @@
 
       <ul class="space-y-3 text-sm">
 
-        <li><a href="tel:+254725560621" class="hover:text-gold transition">0725 560 621</a></li>
-        <li><a href="mailto:contact@gmail.com" class="hover:text-gold transition">contact@gmail.com</a></li>
+        <li>
+          <a href="tel:+254725560621" class="hover:text-gold transition">
+            0725 560 621
+          </a>
+        </li>
+
+        <li>
+          <a href="mailto:contact@gmail.com" class="hover:text-gold transition">
+            contact@gmail.com
+          </a>
+        </li>
+
         <li>Kericho, Kenya</li>
 
       </ul>
@@ -370,6 +489,7 @@
     </div>
 
   </div>
+
 
   <div class="border-t border-white/10 text-center text-sm py-5">
     &copy; {% now "Y" %} Maduka Hub. All rights reserved.
