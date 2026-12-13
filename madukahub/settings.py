@@ -1,3 +1,4 @@
+
 """
 Django settings for madukahub project.
 """
@@ -47,7 +48,10 @@ ALLOWED_HOSTS = [
 ]
 
 if DEBUG:
-    ALLOWED_HOSTS.append('.ngrok-free.app')
+    ALLOWED_HOSTS += [
+        '.ngrok-free.app',
+        '.ngrok-free.dev',
+    ]
 
 extra_hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', '')
 
@@ -63,6 +67,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 if DEBUG:
     CSRF_TRUSTED_ORIGINS.append('https://*.ngrok-free.app')
+    CSRF_TRUSTED_ORIGINS.append('https://*.ngrok-free.dev')
     # ngrok terminates HTTPS, so build https:// callback URLs behind it
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
