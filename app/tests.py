@@ -128,16 +128,25 @@ class PublicNavbarTests(TestCase):
             for label in unexpected:
                 self.assertNotIn(label, nav)
 
+    def home_shop_action_markup(self, response):
+        content = response.content.decode()
+        start = content.index('<a id="home-shop-action"')
+        return content[start:content.index('</a>', start)]
+
     def test_visitor_sees_create_shop_and_login(self):
         response = self.client.get(reverse('home'))
 
         self.assert_nav_actions(response, ('Create a Shop', 'Login'), ('Logout', 'My Shop'))
+        self.assertIn(f'href="{reverse("open_shop")}"', self.home_shop_action_markup(response))
+        self.assertIn('Create a Shop', self.home_shop_action_markup(response))
 
     def test_signed_in_user_without_shop_sees_logout_and_create_shop(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse('home'))
 
         self.assert_nav_actions(response, ('Logout', 'Create a Shop'), ('My Shop', 'Login'))
+        self.assertIn(f'href="{reverse("open_shop")}"', self.home_shop_action_markup(response))
+        self.assertIn('Create a Shop', self.home_shop_action_markup(response))
 
     def test_shop_owner_sees_logout_and_my_shop(self):
         Shop.objects.create(
@@ -150,3 +159,5 @@ class PublicNavbarTests(TestCase):
         response = self.client.get(reverse('home'))
 
         self.assert_nav_actions(response, ('Logout', 'My Shop'), ('Create a Shop', 'Login'))
+        self.assertIn(f'href="{reverse("my_shop")}"', self.home_shop_action_markup(response))
+        self.assertIn('My Shop', self.home_shop_action_markup(response))

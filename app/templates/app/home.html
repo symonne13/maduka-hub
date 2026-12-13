@@ -570,9 +570,10 @@
 
       <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
 
-        <a href="{% if user.is_authenticated %}{% url 'open_shop' %}{% else %}{% url 'signup' %}{% endif %}"
+        <a id="home-shop-action"
+           href="{% if user.is_authenticated and user.shop %}{% url 'my_shop' %}{% else %}{% url 'open_shop' %}{% endif %}"
            class="bg-gold text-charcoal font-bold px-8 py-3.5 rounded-xl hover:brightness-105 transition">
-          Create Your Shop
+          {% if user.is_authenticated and user.shop %}My Shop{% else %}Create a Shop{% endif %}
         </a>
 
         <a href="{% url 'how_it_works' %}"
