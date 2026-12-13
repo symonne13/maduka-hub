@@ -164,6 +164,19 @@ KCB_ENV = {
 
 class MpesaTokenTests(SimpleTestCase):
     @mock.patch('shops.mpesa.requests.post')
+    def test_authorize_override_is_normalized_to_token_endpoint(self, post):
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {'access_token': 'token'}
+        with mock.patch.dict(os.environ, {
+            **KCB_ENV,
+            'KCB_TOKEN_URL': 'https://api.buni.kcbgroup.com/authorize',
+        }):
+            self.assertEqual(mpesa.get_access_token(), 'token')
+
+        args, kwargs = post.call_args
+        self.assertEqual(args[0], 'https://kcb.example/token')
+
+    @mock.patch('shops.mpesa.requests.post')
     def test_token_url_has_one_grant_type(self, post):
         post.return_value.status_code = 200
         post.return_value.json.return_value = {'access_token': 'token'}
@@ -177,9 +190,36 @@ class MpesaTokenTests(SimpleTestCase):
             ):
                 self.assertEqual(mpesa.get_access_token(), 'token')
                 args, kwargs = post.call_args
+                self.assertEqual(args[0], token_url.split('?', 1)[0])
                 prepared = requests.Request('POST', args[0], params=kwargs['params']).prepare()
                 query = parse_qs(urlsplit(prepared.url).query)
                 self.assertEqual(query['grant_type'], ['client_credentials'])
+
+    @mock.patch('shops.mpesa.requests.post')
+    def test_token_request_logs_upstream_error_without_credentials(self, post):
+        post.return_value.status_code = 401
+        post.return_value.headers = {'CF-Ray': 'test-ray'}
+        test_env = {
+            **KCB_ENV,
+            'KCB_CONSUMER_KEY': 'key-should-not-be-logged',
+            'KCB_CONSUMER_SECRET': 'secret-should-not-be-logged',
+            'KCB_TOKEN_URL': 'https://kcb.example/authorize',
+        }
+        post.return_value.json.return_value = {
+            'error': 'invalid_client',
+            'error_description': 'Rejected secret-should-not-be-logged',
+        }
+        with mock.patch.dict(os.environ, test_env):
+            with self.assertLogs('shops.mpesa', level='ERROR') as logs:
+                self.assertIsNone(mpesa.get_access_token())
+
+        output = '\n'.join(logs.output)
+        self.assertIn('status=401', output)
+        self.assertIn('invalid_client', output)
+        self.assertIn('Rejected [REDACTED]', output)
+        self.assertIn('cf_ray=test-ray', output)
+        self.assertNotIn(test_env['KCB_CONSUMER_KEY'], output)
+        self.assertNotIn(test_env['KCB_CONSUMER_SECRET'], output)
 
 
 @mock.patch.dict(os.environ, KCB_ENV)

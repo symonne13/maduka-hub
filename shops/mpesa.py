@@ -38,7 +38,7 @@ def normalize_phone(value):
     return phone if re.fullmatch(r'254[17]\d{8}', phone) else None
 
 
-def get_access_token(request):
+def get_access_token():
     client_id = os.getenv('KCB_CONSUMER_KEY')
     client_secret = os.getenv('KCB_CONSUMER_SECRET')
     base_url = os.getenv('KCB_BASE_URL')
@@ -47,26 +47,108 @@ def get_access_token(request):
         return None
 
     auth_value = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
-    url = f"{base_url}/token?grant_type=client_credentials"
+    token_url = os.getenv('KCB_TOKEN_URL') or f"{base_url.rstrip('/')}/token"
+    if token_url.rstrip('/').endswith('/authorize'):
+        token_url = f"{base_url.rstrip('/')}/token"
+    parsed_url = urlsplit(token_url)
+    params = parse_qs(parsed_url.query, keep_blank_values=True)
+    params['grant_type'] = ['client_credentials']
+    url = parsed_url._replace(query='').geturl()
 
     headers = {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': f'Basic {auth_value}'
+        'Authorization': f'Basic {auth_value}',
+        'Accept': 'application/json',
+        'User-Agent': 'Maduka-Hub/1.0',
     }
     try:
-        response = requests.post(url, headers=headers, timeout=30)
-        if response.status_code == 200:
-            return response.json().get('access_token')
+        response = requests.post(
+            url,
+            params=params,
+            headers=headers,
+            timeout=TIMEOUT,
+        )
     except requests.RequestException:
+        logger.exception(
+            'KCB access-token request failed: host=%s path=%s',
+            parsed_url.hostname,
+            parsed_url.path,
+        )
         return None
 
-    return None
+    if response.status_code != 200:
+        try:
+            response_data = response.json()
+        except ValueError:
+            response_data = {}
+        error_code = ''
+        error_detail = ''
+        if isinstance(response_data, dict):
+            error_code = (
+                response_data.get('error')
+                or response_data.get('code')
+                or response_data.get('ResponseCode')
+                or ''
+            )
+            error_detail = (
+                response_data.get('error_description')
+                or response_data.get('message')
+                or response_data.get('detail')
+                or response_data.get('title')
+                or ''
+            )
+        if not error_detail:
+            error_detail = response.text
+        error_detail = str(error_detail)
+        for credential in (client_id, client_secret, auth_value):
+            if credential:
+                error_detail = error_detail.replace(credential, '[REDACTED]')
+        error_detail = re.sub(r'[\r\n\t]+', ' ', error_detail)[:300]
+        cf_ray = response.headers.get('CF-Ray', '')
+        logger.error(
+            'KCB access-token request rejected: status=%s error=%s detail=%s host=%s path=%s cf_ray=%s',
+            response.status_code,
+            str(error_code)[:100],
+            error_detail,
+            parsed_url.hostname,
+            parsed_url.path,
+            cf_ray,
+        )
+        return None
+
+    try:
+        response_data = response.json()
+    except ValueError:
+        logger.error(
+            'KCB access-token response was not valid JSON: host=%s path=%s',
+            parsed_url.hostname,
+            parsed_url.path,
+        )
+        return None
+
+    if not isinstance(response_data, dict):
+        logger.error(
+            'KCB access-token response was not a JSON object: host=%s path=%s',
+            parsed_url.hostname,
+            parsed_url.path,
+        )
+        return None
+
+    token = response_data.get('access_token')
+    if not token:
+        logger.error(
+            'KCB access-token response is missing access_token: fields=%s host=%s path=%s',
+            sorted(response_data.keys()),
+            parsed_url.hostname,
+            parsed_url.path,
+        )
+    return token
 
 
 
 def stk_push(phone, amount, callback_url, description='Maduka Hub order'):
     """Send the STK Push prompt. Returns (merchant_request_id, checkout_request_id)."""
-    token = get_access_token(requests.request)
+    token = get_access_token()
     if not token:
         raise MpesaError('Could not reach the payment service. Please try again.')
 
@@ -84,7 +166,12 @@ def stk_push(phone, amount, callback_url, description='Maduka Hub order'):
     try:
         response = requests.post(
             url,
-            headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'},
+            headers={
+                'Authorization': f'Bearer {token}',
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'User-Agent': 'Maduka-Hub/1.0',
+            },
             json=payload,
             timeout=TIMEOUT,
         )
