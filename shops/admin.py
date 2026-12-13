@@ -3,7 +3,7 @@ from django.db.models import Count
 from django.utils.html import format_html
 
 from .models import (
-    Category, Order, OrderItem, PendingShop, Product, ProductCategory, Shop,
+    Category, Order, OrderItem, Payment, PendingShop, Product, ProductCategory, Shop,
 )
 
 admin.site.site_header = 'Maduka Hub Admin'
@@ -140,11 +140,26 @@ class OrderItemInline(admin.TabularInline):
         return False
 
 
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ('id', 'buyer', 'phone', 'amount', 'status', 'receipt_number', 'paid_at', 'created_at')
+    list_filter = ('status', 'created_at')
+    search_fields = ('receipt_number', 'phone', 'buyer__email', 'checkout_request_id')
+    list_select_related = ('buyer',)
+    date_hierarchy = 'created_at'
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('id', 'shop', 'buyer', 'status', 'is_paid', 'fulfilment', 'total', 'created_at')
-    list_filter = ('status', 'is_paid', 'fulfilment', 'created_at')
-    search_fields = ('id', 'shop__name', 'buyer__email', 'buyer_phone')
+    list_display = ('id', 'shop', 'buyer', 'status', 'is_paid', 'payment_method', 'fulfilment', 'total', 'created_at')
+    list_filter = ('status', 'is_paid', 'payment_method', 'fulfilment', 'created_at')
+    search_fields = ('id', 'shop__name', 'buyer__email', 'buyer_phone', 'payment__receipt_number')
     list_select_related = ('shop', 'buyer')
     date_hierarchy = 'created_at'
     inlines = [OrderItemInline]
