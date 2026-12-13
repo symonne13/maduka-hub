@@ -141,6 +141,38 @@ class Product(models.Model):
         return f'{self.name} ({self.shop.name})'
 
 
+class Payment(models.Model):
+    """One M-Pesa STK Push. A checkout covering several shops shares one payment."""
+    PENDING = 'pending'
+    PAID = 'paid'
+    FAILED = 'failed'
+    STATUS_CHOICES = [(PENDING, 'Pending'), (PAID, 'Paid'), (FAILED, 'Failed')]
+
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='payments',
+    )
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    phone = models.CharField('M-Pesa phone', max_length=15)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    amount_paid = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    callback_token = models.CharField(max_length=64, unique=True, editable=False)
+    merchant_request_id = models.CharField(max_length=100, blank=True)
+    checkout_request_id = models.CharField(max_length=100, blank=True)
+    receipt_number = models.CharField(max_length=30, blank=True)
+    result_code = models.IntegerField(null=True, blank=True)
+    result_desc = models.CharField(max_length=300, blank=True)
+    transaction_date = models.DateTimeField(null=True, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'Payment #{self.pk} ({self.get_status_display()})'
+
+
 class Order(models.Model):
     PENDING = 'pending'
     CONFIRMED = 'confirmed'
@@ -160,6 +192,10 @@ class Order(models.Model):
         (DELIVERY, 'Delivery'),
     ]
 
+    MANUAL = 'manual'
+    MPESA = 'mpesa'
+    PAYMENT_METHOD_CHOICES = [(MANUAL, 'Pay seller directly'), (MPESA, 'M-Pesa')]
+
     # Which statuses an order may move to next
     NEXT_STATUSES = {
         PENDING: [CONFIRMED, CANCELLED],
@@ -174,6 +210,10 @@ class Order(models.Model):
     )
     status = models.CharField(max_length=12, choices=STATUS_CHOICES, default=PENDING)
     is_paid = models.BooleanField(default=False)
+    payment_method = models.CharField(max_length=10, choices=PAYMENT_METHOD_CHOICES, default=MANUAL)
+    payment = models.ForeignKey(
+        Payment, on_delete=models.SET_NULL, null=True, blank=True, related_name='orders',
+    )
     fulfilment = models.CharField(max_length=10, choices=FULFILMENT_CHOICES, default=PICKUP)
 
     buyer_name = models.CharField(max_length=150)
@@ -218,4 +258,4 @@ class PendingShop(Shop):
     class Meta:
         proxy = True
         verbose_name = 'pending shop'
-        verbose_name_plural = 'pending shops'    
+        verbose_name_plural = 'pending shops'

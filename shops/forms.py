@@ -1,6 +1,7 @@
 from django import forms
 from django.utils.text import slugify
 
+from .mpesa import normalize_phone
 from .models import Product, ProductCategory, Shop
 
 INPUT_CLASS = (
@@ -36,6 +37,12 @@ class ShopForm(forms.ModelForm):
         if logo and hasattr(logo, 'size') and logo.size > 2 * 1024 * 1024:
             raise forms.ValidationError('The logo is too big. Please use one under 2 MB.')
         return logo
+
+    def clean_phone(self):
+        phone = self.cleaned_data['phone'].strip()
+        if not phone.replace('+', '').replace(' ', '').replace('-', '').isdigit():
+            raise forms.ValidationError('Enter a valid phone number.')
+        return phone
 
 
 class ProductCategoryForm(forms.ModelForm):
@@ -99,6 +106,12 @@ class ProductForm(forms.ModelForm):
             raise forms.ValidationError('The photo is too big. Please use one under 2 MB.')
         return image
 
+    def clean_price(self):
+        price = self.cleaned_data['price']
+        if price < 0:
+            raise forms.ValidationError('Price cannot be negative.')
+        return price
+
 
 class CheckoutForm(forms.Form):
     phone = forms.CharField(
@@ -121,8 +134,56 @@ class CheckoutForm(forms.Form):
         label='Note to the seller (optional)',
         widget=forms.Textarea(attrs={'rows': 2}),
     )
+    delivery_location = forms.CharField(
+        required=False,
+        max_length=100,
+        label='Delivery location',
+        widget=forms.TextInput(attrs={'placeholder': 'Town or neighbourhood'}),
+    )
+    delivery_area = forms.CharField(
+        required=False,
+        max_length=150,
+        label='Estate, street or area',
+        widget=forms.TextInput(attrs={'placeholder': 'Estate, road or street'}),
+    )
+    delivery_landmark = forms.CharField(
+        required=False,
+        max_length=300,
+        label='Landmark or specific directions',
+        widget=forms.Textarea(attrs={'rows': 2, 'placeholder': 'Optional directions to help the seller find you'}),
+    )
+
+    payment_method = forms.ChoiceField(
+        choices=[('mpesa', 'M-Pesa'), ('manual', 'Pay seller directly')],
+        required=False,
+        initial='mpesa',
+    )
+    payment_phone = forms.CharField(required=False, max_length=15)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = INPUT_CLASS
+
+    def clean_phone(self):
+        phone = self.cleaned_data['phone'].strip()
+        digits = phone.replace('+', '').replace(' ', '').replace('-', '')
+        if not digits.isdigit() or len(digits) not in (10, 12):
+            raise forms.ValidationError('Enter a valid Kenyan mobile number.')
+        return phone
+
+    def clean(self):
+        cleaned = super().clean()
+        cleaned['payment_method'] = cleaned.get('payment_method') or 'manual'
+        if cleaned['payment_method'] == 'mpesa':
+            normalized = normalize_phone(cleaned.get('payment_phone') or '')
+            if not normalized:
+                self.add_error('payment_phone', 'Enter a valid M-Pesa number, e.g. 0712345678.')
+            cleaned['payment_phone'] = normalized
+        parts = [
+            cleaned.get('delivery_location', '').strip(),
+            cleaned.get('delivery_area', '').strip(),
+            cleaned.get('delivery_landmark', '').strip(),
+        ]
+        cleaned['address'] = ', '.join(part for part in parts if part)
+        return cleaned
