@@ -1,11 +1,11 @@
 
-from django.db.models import Prefetch
 from django.shortcuts import render
 
-from shops.models import Category, Product, ProductCategory, Shop
+from shops.models import Category, Product, Shop
 
 
 def home(request):
+    # Products for the existing Popular Products section
     products = list(
         Product.objects.filter(
             is_active=True,
@@ -17,44 +17,32 @@ def home(request):
 
     advertising_products = products[:6]
 
-    shops = Shop.objects.filter(
-        is_approved=True,
-    ).select_related('category').order_by('-created_at')[:6]
-
-    # Main shop categories, with their approved shops,
-    # product categories, and active products.
-    product_categories = ProductCategory.objects.prefetch_related(
-        Prefetch(
-            'products',
-            queryset=Product.objects.filter(
-                is_active=True,
-            ).select_related('shop', 'category').order_by('-created_at'),
-        )
+    # Approved shops for the existing Discover Local Shops section
+    shops = (
+        Shop.objects.filter(is_approved=True)
+        .select_related('category')
+        .order_by('-created_at')[:6]
     )
 
-    approved_shops = Shop.objects.filter(
-        is_approved=True,
-    ).prefetch_related(
-        Prefetch(
-            'product_categories',
-            queryset=product_categories,
-        )
-    ).order_by('-created_at')
+    # Main shop categories for the category filter buttons
+    categories = Category.objects.order_by('name')
 
-    category_sections = Category.objects.filter(
-        shops__is_approved=True,
-    ).distinct().prefetch_related(
-        Prefetch(
-            'shops',
-            queryset=approved_shops,
+    # All active products from approved shops for the new filter section
+    marketplace_products = (
+        Product.objects.filter(
+            is_active=True,
+            shop__is_approved=True,
         )
-    ).order_by('name')
+        .select_related('shop', 'shop__category', 'category')
+        .order_by('-id')
+    )
 
     return render(request, 'app/home.html', {
         'products': products,
         'advertising_products': advertising_products,
         'shops': shops,
-        'category_sections': category_sections,
+        'categories': categories,
+        'marketplace_products': marketplace_products,
     })
 
 
