@@ -260,7 +260,7 @@
 </section>
 
 
-<!-- 2. FEATURED PRODUCTS -->
+<!-- 2. POPULAR PRODUCTS -->
 <section class="py-14 md:py-20 bg-white">
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6">
@@ -392,7 +392,231 @@
 </section>
 
 
-<!-- 3. DISCOVER LOCAL SHOPS -->
+<!-- 3. SHOP BY CATEGORY -->
+<section class="bg-cream py-14 md:py-20">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <div class="max-w-2xl mb-10">
+
+      <p class="text-gold font-bold uppercase tracking-widest text-xs">
+        Find what you need
+      </p>
+
+      <h2 class="text-3xl md:text-4xl font-bold text-charcoal mt-2">
+        Shop by Category
+      </h2>
+
+      <p class="text-gray-600 mt-3">
+        Explore local businesses and discover products organised into categories.
+      </p>
+
+    </div>
+
+    {% if category_sections %}
+
+    <div class="space-y-12">
+
+      {% for category in category_sections %}
+
+      <div>
+
+        <!-- Main shop category -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-gray-200 pb-4">
+
+          <div>
+            <h3 class="text-2xl font-bold text-charcoal">
+              {{ category.name }}
+            </h3>
+
+            <p class="text-sm text-gray-500 mt-1">
+              Explore shops in this category
+            </p>
+          </div>
+
+          <a href="{% url 'shop_list' %}"
+             class="text-brand font-bold text-sm hover:text-gold transition">
+            Browse all shops →
+          </a>
+
+        </div>
+
+        <!-- Shops under this category -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          {% for shop in category.shops.all %}
+
+          <article class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+
+            <!-- Shop information -->
+            <a href="{{ shop.get_absolute_url }}"
+               class="flex items-center gap-4 p-5 group">
+
+              <div class="w-16 h-16 shrink-0 rounded-xl bg-cream overflow-hidden flex items-center justify-center">
+
+                {% if shop.logo %}
+                  <img src="{{ shop.logo.url }}"
+                       alt="{{ shop.name }}"
+                       loading="lazy"
+                       class="w-full h-full object-cover">
+                {% else %}
+                  <span class="text-2xl font-bold text-brand">
+                    {{ shop.name|first|upper }}
+                  </span>
+                {% endif %}
+
+              </div>
+
+              <div class="min-w-0 flex-1">
+
+                <h4 class="font-bold text-lg text-charcoal group-hover:text-brand transition truncate">
+                  {{ shop.name }}
+                </h4>
+
+                <p class="text-sm text-gray-500 mt-1">
+                  {{ shop.area }}
+                </p>
+
+                <span class="text-brand text-sm font-bold inline-block mt-2">
+                  Visit shop →
+                </span>
+
+              </div>
+
+            </a>
+
+            <!-- Product categories belonging to this shop -->
+            {% with product_categories=shop.product_categories.all %}
+
+              {% if product_categories %}
+
+              <div class="border-t border-gray-100 p-5 space-y-5">
+
+                {% for product_category in product_categories %}
+
+                  {% if forloop.counter <= 4 %}
+
+                  <div>
+
+                    <div class="flex items-center justify-between gap-3 mb-3">
+
+                      <h5 class="font-bold text-charcoal">
+                        {{ product_category.name }}
+                      </h5>
+
+                      <a href="{{ shop.get_absolute_url }}"
+                         class="text-xs font-bold text-brand hover:text-gold">
+                        View shop →
+                      </a>
+
+                    </div>
+
+                    {% with category_products=product_category.products.all %}
+
+                      {% if category_products %}
+
+                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+
+                        {% for product in category_products %}
+
+                          {% if forloop.counter <= 4 %}
+
+                          <a href="{{ shop.get_absolute_url }}"
+                             class="group min-w-0">
+
+                            <div class="aspect-square rounded-xl bg-cream overflow-hidden">
+
+                              {% if product.image %}
+                                <img src="{{ product.image.url }}"
+                                     alt="{{ product.name }}"
+                                     loading="lazy"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                              {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-xs text-gray-400">
+                                  No image
+                                </div>
+                              {% endif %}
+
+                            </div>
+
+                            <p class="text-sm font-semibold text-charcoal truncate mt-2">
+                              {{ product.name }}
+                            </p>
+
+                            <p class="text-sm font-bold text-brand mt-1">
+                              KSh {{ product.price|floatformat:2 }}
+                            </p>
+
+                          </a>
+
+                          {% endif %}
+
+                        {% endfor %}
+
+                      </div>
+
+                      {% else %}
+
+                      <p class="text-xs text-gray-400">
+                        No products in this category yet.
+                      </p>
+
+                      {% endif %}
+
+                    {% endwith %}
+
+                  </div>
+
+                  {% endif %}
+
+                {% endfor %}
+
+              </div>
+
+              {% endif %}
+
+            {% endwith %}
+
+          </article>
+
+          {% empty %}
+
+          <p class="text-gray-500">
+            No approved shops in this category yet.
+          </p>
+
+          {% endfor %}
+
+        </div>
+
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="bg-white rounded-2xl p-10 text-center border border-gray-100">
+
+      <h3 class="text-xl font-bold text-charcoal">
+        Categories are coming soon
+      </h3>
+
+      <p class="text-gray-500 mt-2">
+        Approved shop categories will appear here.
+      </p>
+
+    </div>
+
+    {% endif %}
+
+  </div>
+
+</section>
+
+
+<!-- 4. DISCOVER LOCAL SHOPS -->
 <section class="bg-cream py-14 md:py-20">
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6">
@@ -412,7 +636,6 @@
       </p>
 
     </div>
-
 
     {% if shops %}
 
@@ -474,12 +697,13 @@
 
     {% endif %}
 
-
     <div class="text-center mt-10">
+
       <a href="{% url 'shop_list' %}"
          class="inline-flex items-center justify-center border-2 border-brand text-brand font-bold px-8 py-3 rounded-xl hover:bg-brand hover:text-white transition">
         Browse All Shops
       </a>
+
     </div>
 
   </div>
@@ -487,7 +711,7 @@
 </section>
 
 
-<!-- 4. SELLER INVITATION -->
+<!-- 5. SELLER INVITATION -->
 <section class="bg-white px-4 py-14 md:py-20">
 
   <div class="relative overflow-hidden max-w-6xl mx-auto rounded-3xl bg-brand text-white px-6 py-14 md:px-12 md:py-16">
