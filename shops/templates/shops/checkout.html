@@ -30,6 +30,8 @@
   </ol>
 
   <div id="checkout-content" class="space-y-5">
+    <form method="post" id="checkout-form">
+      {% csrf_token %}
     <div id="checkout-wizard"
          data-initial-step="{% if form.errors %}2{% else %}1{% endif %}">
 
@@ -136,24 +138,16 @@
           <h3 class="font-semibold text-charcoal">Where should we deliver?</h3>
           <div class="mt-4 grid gap-4">
             <div>
-              <label for="delivery-location" class="mb-1 block text-sm font-medium">Delivery location</label>
-              <input id="delivery-location" name="delivery_location" type="text"
-                     value="{{ request.POST.delivery_location|default:'' }}"
-                     placeholder="Town or neighbourhood"
-                     class="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand">
+              <label for="{{ form.delivery_location.id_for_label }}" class="mb-1 block text-sm font-medium">{{ form.delivery_location.label }}</label>
+              {{ form.delivery_location }}
             </div>
             <div>
-              <label for="delivery-area" class="mb-1 block text-sm font-medium">Estate, street or area</label>
-              <input id="delivery-area" name="delivery_area" type="text"
-                     value="{{ request.POST.delivery_area|default:'' }}"
-                     placeholder="Estate, road or street"
-                     class="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand">
+              <label for="{{ form.delivery_area.id_for_label }}" class="mb-1 block text-sm font-medium">{{ form.delivery_area.label }}</label>
+              {{ form.delivery_area }}
             </div>
             <div>
-              <label for="delivery-landmark" class="mb-1 block text-sm font-medium">Landmark or specific directions</label>
-              <textarea id="delivery-landmark" name="delivery_landmark" rows="2"
-                        placeholder="Optional directions to help the seller find you"
-                        class="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand">{{ request.POST.delivery_landmark|default:'' }}</textarea>
+              <label for="{{ form.delivery_landmark.id_for_label }}" class="mb-1 block text-sm font-medium">{{ form.delivery_landmark.label }}</label>
+              {{ form.delivery_landmark }}
             </div>
           </div>
         </div>
@@ -185,7 +179,8 @@
         <div class="overflow-hidden rounded-2xl border border-green-200 bg-white shadow-sm">
           <div class="bg-green-50 p-5">
             <label class="flex cursor-pointer items-start gap-4">
-              <input type="radio" name="payment_method" value="mpesa" checked
+              <input type="radio" name="payment_method" value="mpesa" id="pay-mpesa"
+                     {% if mpesa_available %}checked{% else %}disabled{% endif %}
                      class="mt-1 h-4 w-4 accent-[#00A94F]">
               <span class="flex-1">
                 <span class="flex flex-wrap items-center gap-3">
@@ -199,24 +194,35 @@
             <div class="mt-5 ml-8">
               <label for="payment-phone" class="mb-1 block text-sm font-semibold">Payment phone number</label>
               <input id="payment-phone" name="payment_phone" type="tel" inputmode="tel"
-                     autocomplete="tel" maxlength="15" required
-                     pattern="(\+?254|0)?[17][0-9]{8}"
-                     title="Enter a valid Kenyan mobile number, such as 0712345678 or +254712345678."
+                     autocomplete="tel" maxlength="15"
                      value="{{ request.POST.payment_phone|default:user.phone }}"
                      placeholder="0712345678"
                      class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#00A94F]">
               <p class="mt-1 text-xs text-charcoal/60">
                 This number receives the M-Pesa STK Push. It can be different from your contact number.
               </p>
+              {% if not mpesa_available %}
               <p class="mt-2 text-xs font-semibold text-amber-800">
-                Live M-Pesa payments are not available yet. No STK Push will be sent.
+                M-Pesa payments are not available right now. Please pay the seller directly.
               </p>
+              {% endif %}
+              {% if form.payment_phone.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ form.payment_phone.errors.0 }}</p>{% endif %}
+              {% if form.payment_method.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ form.payment_method.errors.0 }}</p>{% endif %}
             </div>
           </div>
           <p class="border-t border-green-100 px-5 py-4 text-sm text-charcoal/70">
-            Each shop receives a separate order and payment total.
+            One M-Pesa prompt covers all your shop orders. Each shop still receives its own order.
           </p>
         </div>
+
+        <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4">
+          <input type="radio" name="payment_method" value="manual" id="pay-manual"
+                 {% if not mpesa_available %}checked{% endif %} class="mt-1 h-4 w-4">
+          <span>
+            <span class="block font-semibold text-charcoal">Pay the seller directly</span>
+            <span class="mt-1 block text-sm text-charcoal/60">Place the order now and arrange payment with the seller.</span>
+          </span>
+        </label>
 
         <label id="cash-pickup-option"
                class="hidden flex cursor-not-allowed items-start gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 opacity-70">
@@ -263,18 +269,27 @@
             Back to details
           </button>
           <div class="flex flex-col gap-3 sm:items-end">
-            <button type="button" disabled
-                    class="cursor-not-allowed rounded-xl bg-gray-300 px-6 py-3 font-bold text-gray-600"
-                    title="Live M-Pesa payments are not available yet">
-              Submit &amp; Pay with M-Pesa
+          <button type="submit" id="place-order-btn"
+                  class="rounded-xl bg-brand px-6 py-3 font-bold text-white hover:opacity-90 disabled:opacity-60">
+            {% if mpesa_available %}Place order &amp; pay with M-Pesa{% else %}Place order &amp; pay seller manually{% endif %}
             </button>
-            <p class="max-w-sm text-right text-xs text-charcoal/60">
-              Live checkout is not available yet. To arrange a manual payment, contact the seller directly above.
+            <p id="submit-hint" class="max-w-sm text-right text-xs text-charcoal/60">
+            {% if mpesa_available %}You will get an M-Pesa prompt on your phone.{% else %}No automatic payment is taken. Contact the seller above to arrange payment.{% endif %}
             </p>
           </div>
         </div>
       </section>
 
+    </div>
+    </form>
+
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+      <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
+        <div id="payment-modal-icon" class="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#00A94F]"></div>
+        <h2 id="payment-modal-title" class="text-lg font-bold text-charcoal">Payment</h2>
+        <p id="payment-modal-body" class="mt-2 text-sm text-charcoal/70"></p>
+        <button type="button" id="payment-modal-close" class="mt-5 hidden rounded-xl border border-gray-300 px-6 py-2 font-semibold hover:bg-gray-50">Close</button>
+      </div>
     </div>
 
     <div class="flex flex-col gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:justify-between">
@@ -296,9 +311,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const steps = Array.from(wizard.querySelectorAll('[data-checkout-step]'));
     const indicators = Array.from(document.querySelectorAll('[data-step-indicator]'));
     const addressField = document.getElementById('delivery-address-field');
-    const locationInput = document.getElementById('delivery-location');
-    const areaInput = document.getElementById('delivery-area');
-    const landmarkInput = document.getElementById('delivery-landmark');
+    const locationInput = document.getElementById('{{ form.delivery_location.id_for_label }}');
+    const areaInput = document.getElementById('{{ form.delivery_area.id_for_label }}');
     const contactPhone = document.getElementById('{{ form.phone.id_for_label }}');
     const cashOption = document.getElementById('cash-pickup-option');
     let activeStep = Number(wizard.dataset.initialStep) || 1;
@@ -355,6 +369,93 @@ document.addEventListener('DOMContentLoaded', function () {
             showStep(Number(previousButton.dataset.previousStep));
         }
     });
+
+    const checkoutForm = document.getElementById('checkout-form');
+    const modal = document.getElementById('payment-modal');
+    const modalTitle = document.getElementById('payment-modal-title');
+    const modalBody = document.getElementById('payment-modal-body');
+    const modalIcon = document.getElementById('payment-modal-icon');
+    const modalClose = document.getElementById('payment-modal-close');
+    const placeOrderBtn = document.getElementById('place-order-btn');
+    const mpesaRadio = document.getElementById('pay-mpesa');
+    const paymentPhone = document.getElementById('payment-phone');
+
+    function usingMpesa() {
+        return Boolean(mpesaRadio && mpesaRadio.checked);
+    }
+
+    function showModal(title, message, state, redirectUrl) {
+        modalTitle.textContent = title;
+        modalBody.textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const waiting = state === 'wait';
+        modalIcon.className = waiting
+            ? 'mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#00A94F]'
+            : 'mx-auto mb-3 text-4xl ' + (state === 'ok' ? 'text-green-600' : 'text-red-600');
+        modalIcon.textContent = waiting ? '' : (state === 'ok' ? '\u2713' : '\u2717');
+        modalClose.classList.toggle('hidden', waiting);
+        modalClose.onclick = function () {
+            if (redirectUrl) { window.location.href = redirectUrl; return; }
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            placeOrderBtn.disabled = false;
+        };
+    }
+
+    async function pollPayment(statusUrl) {
+        for (let attempt = 0; attempt < 60; attempt++) {
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            try {
+                const response = await fetch(statusUrl, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+                const data = await response.json();
+                if (data.status === 'paid') {
+                    showModal('Payment successful', data.message + (data.receipt ? ' Receipt: ' + data.receipt : ''), 'ok', data.redirect_url);
+                    setTimeout(() => { window.location.href = data.redirect_url; }, 4000);
+                    return;
+                }
+                if (data.status === 'failed') {
+                    showModal('Payment failed', data.message, 'error', data.redirect_url);
+                    return;
+                }
+            } catch (error) { /* keep waiting */ }
+        }
+        showModal('Still waiting', 'We have not received your payment yet. Check your orders shortly.', 'error', '{% url "my_orders" %}');
+    }
+
+    if (checkoutForm) {
+        checkoutForm.addEventListener('submit', async function (event) {
+            if (!validateDetails() || (usingMpesa() && !paymentPhone.reportValidity())) {
+                event.preventDefault();
+                showStep(usingMpesa() && paymentPhone.value.trim() === '' ? 3 : 2);
+                return;
+            }
+            placeOrderBtn.disabled = true;
+            if (!usingMpesa()) {
+                placeOrderBtn.textContent = 'Placing order...';
+                return;
+            }
+
+            event.preventDefault();
+            showModal('Sending M-Pesa request', 'Please wait...', 'wait');
+            try {
+                const response = await fetch(checkoutForm.action || window.location.href, {
+                    method: 'POST',
+                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    body: new FormData(checkoutForm),
+                });
+                const data = await response.json();
+                if (!data.ok) {
+                    showModal('Could not start payment', data.message, 'error');
+                    return;
+                }
+                showModal('Check your phone', data.message, 'wait');
+                pollPayment(data.status_url);
+            } catch (error) {
+                showModal('Could not start payment', 'A network error occurred. Please try again.', 'error');
+            }
+        });
+    }
 
     checkout.addEventListener('change', function (event) {
         if (event.target.name && event.target.name.startsWith('fulfilment_')) {
